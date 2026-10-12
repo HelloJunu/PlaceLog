@@ -1,5 +1,5 @@
-import HomePage from "@/components/home";
+import Index from "@/components";
 
 export default function IndexPage() {
-    return <HomePage />;
+    return <Index />;
 }
