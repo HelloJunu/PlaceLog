@@ -4,29 +4,52 @@ import Image from "next/image";
 import logo from "../../images/logo.png";
 import leftArrow from "../../icons/left_arrow.png";
 import styles from "./styles.module.css";
-import { usePathname } from "next/navigation";
+import { useParams, usePathname } from "next/navigation";
 import { HEADER_OPTIONS } from "./constants";
 
-
-
-export default function HeaderGlobal() {
-    const pathname = usePathname();
-
-    const options = HEADER_OPTIONS.GLOBAL[pathname]
-
+const HeaderBase = ({children, hasLogo, hasBack, title}) => {
     return (
         <header className={styles.headerGlobal}>
-            {options?.hasLogo && (
+            {hasLogo && (
                 <div className={styles.logo}>
                     <Image src={logo} alt="Logo" sizes="52px" fill />
                 </div>
             )}
-            {options?.hasBack && (
+            {hasBack && (
                 <div className={styles.icon}>
                     <Image src={leftArrow} alt="Left Arrow" sizes="24px" fill />
                 </div>
             )}
-            {options?.title && <div className={styles.title}>{options?.title}</div>}
+            {title && <div className={styles.title}>{title}</div>}
+            {children ? <>{children}</> : <></>}
         </header>
+    )
+}
+
+export function HeaderGlobal() {
+    const pathname = usePathname();
+    const params = useParams();
+
+    const options = HEADER_OPTIONS.GLOBAL(params)[pathname]
+
+    return (
+        <div style={{ display: options ? "block" : "none" }}>
+            <HeaderBase {...options}/>
+        </div>
+    );
+}
+
+export function Header({children, ...rest}) {
+    const pathname = usePathname();
+    const params = useParams();
+
+    const options = HEADER_OPTIONS.LOCAL(params)[pathname]
+
+    return (
+        <div style={{ display: options ? "block" : "none" }}>
+            <HeaderBase {...options} {...rest}>
+                {children}
+            </HeaderBase>
+        </div>
     );
 }

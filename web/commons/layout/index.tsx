@@ -1,4 +1,4 @@
-import HeaderGlobal from "./header/header";
+import { HeaderGlobal } from "./header/header";
 
 export default function Layout({ children }) {
     return (
