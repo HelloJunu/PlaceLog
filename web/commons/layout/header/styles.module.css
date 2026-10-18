@@ -8,6 +8,12 @@
     justify-content: flex-start;
     gap: 0.5rem;
     padding: 0 1.25rem;
+    position: fixed;
+    z-index: 100;
+}
+
+.transparent {
+    background-color: transparent;
 }
 
 .logo {
@@ -34,4 +40,8 @@
     font-size: 1.125rem;
     font-weight: bold;
     color: black;
+}
+
+.emptyDiv {
+    height: 3rem;
 }
