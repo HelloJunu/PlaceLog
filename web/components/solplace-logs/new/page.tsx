@@ -1,54 +1,54 @@
 "use client";
 
 import styles from "./styles.module.css";
-import Image from "next/image";
 import useSolplaceLogsNew from "./hook";
+import Image from "next/image";
+import { CloseOutlined } from "@ant-design/icons";
 
 export default function SolplaceLogsNew() {
   const {
     images,
+    inputRef,
     handleImageChange,
     handleRemoveImage,
   } = useSolplaceLogsNew();
 
   return (
     <div className={styles.container}>
-      <div className={styles.imageSection}>
-        {images.map((src, index) => (
-          <div className={styles.imageItem} key={src}>
-            <Image
-              src={src}
-              alt={`Uploaded image ${index + 1}`}
-              fill
-              unoptimized
-              sizes="100px"
-              className={styles.preview}
-            />
+        <div className={styles.imageSection}>
+            <label className={styles.uploadBox}>
+                <input
+                    ref={inputRef}
+                    type="file"
+                    accept="image/*"
+                    multiple
+                    onChange={handleImageChange}
+                    className={styles.fileInput}
+                />
 
-            <button
-              type="button"
-              className={styles.removeButton}
-              onClick={() => handleRemoveImage(src)}
-              aria-label={`사진 ${index + 1} 삭제`}
-            >
-              x
-            </button>
-          </div>
-        ))}
+                <Image
+                    src="/images/add_image.png"
+                    alt="사진 추가"
+                    className={styles.uploadImage}
+                    width={100}
+                    height={100}
+                />
+            </label>
 
-        <label className={styles.addButton}>
-          <span>+</span>
-          <span>사진 추가</span>
-
-          <input
-            type="file"
-            accept="image/*"
-            multiple
-            className={styles.fileInput}
-            onChange={handleImageChange}
-          />
-        </label>
-      </div>
+            {images.map((image) => (
+                <div key={image.id} className={styles.imagePreview}>
+                <Image src={image.preview} alt="첨부 사진" />
+                <button
+                    type="button"
+                    className={styles.removeButton}
+                    onClick={() => handleRemoveImage(image.id)}
+                    aria-label="사진 삭제"
+                >
+                    <CloseOutlined />
+                </button>
+                </div>
+            ))}
+            </div>
 
       <div>
         <div>플레이스 이름</div>
