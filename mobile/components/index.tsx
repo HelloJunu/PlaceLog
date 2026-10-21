@@ -17,7 +17,7 @@ export default function Index() {
 
     if (!isConnected) return (
         <Image
-            source={require("../public/images/offline.png")}
+            source={require("../assets/images/offline.png")}
             style={{ flex: 1, width: "100%", height: "100%" }}
             resizeMode="contain"
         />
