@@ -3,7 +3,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { WebView } from "react-native-webview";
 import NetInfo from "@react-native-community/netinfo";
 import { useEffect, useState } from "react";
-import { Image, Text, View } from "react-native";
+import { Image } from "react-native";
 import { uri } from "@/secret";
 
 export default function HomePage() {
@@ -31,8 +31,5 @@ export default function HomePage() {
         style={{ flex: 1 }}
       />
     </SafeAreaView>
-    //   <WebView
-    //     source={{ uri }}
-    //   />
   );
 }

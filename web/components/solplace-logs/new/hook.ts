@@ -1,60 +1,60 @@
-
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { ChangeEvent } from "react";
 
+type PreviewImage = {
+  id: string;
+  file: File;
+  preview: string;
+};
+
+const MAX_SIZE = 5 * 1024 * 1024;
+
 export default function useSolplaceLogsNew() {
-  const [images, setImages] = useState<
-    { id: string; file: File; preview: string }[]
-  >([]);
-
+  const [images, setImages] = useState<PreviewImage[]>([]);
   const inputRef = useRef<HTMLInputElement>(null);
-  const previewUrlsRef = useRef<string[]>([]);
+  const previewUrlsRef = useRef<Set<string>>(new Set());
 
-  const handleImageChange = (
-    event: ChangeEvent<HTMLInputElement>
-  ) => {
-    const files = Array.from(event.target.files ?? []);
+  useEffect(() => {
+    const urls = previewUrlsRef.current;
+
+    return () => {
+      urls.forEach((url) => URL.revokeObjectURL(url));
+      urls.clear();
+    };
+  }, []);
+
+  const handleImageChange = (event: ChangeEvent<HTMLInputElement>) => {
+    alert(`선택된 파일 수: ${event.currentTarget.files?.length ?? 0}`);
+    
+    const input = event.currentTarget;
+    const files = Array.from(input.files ?? []).filter(
+      (file) => file.type.startsWith("image/") && file.size <= MAX_SIZE
+    );
 
     const newImages = files.map((file) => {
       const preview = URL.createObjectURL(file);
-      previewUrlsRef.current.push(preview);
+      previewUrlsRef.current.add(preview);
 
-      return {
-        id: crypto.randomUUID(),
-        file,
-        preview,
-      };
+      return { id: crypto.randomUUID(), file, preview };
     });
 
     setImages((prev) => [...prev, ...newImages]);
-
-    // 같은 사진을 다시 선택해도 change 이벤트가 발생하도록 초기화
-    event.target.value = "";
+    input.value = "";
   };
 
-  const handleRemoveImage = (id: string) => {
+  const handleRemoveImage = useCallback((id: string) => {
     setImages((prev) => {
       const target = prev.find((image) => image.id === id);
 
       if (target) {
         URL.revokeObjectURL(target.preview);
-        previewUrlsRef.current = previewUrlsRef.current.filter(
-          (url) => url !== target.preview
-        );
+        previewUrlsRef.current.delete(target.preview);
       }
 
       return prev.filter((image) => image.id !== id);
     });
-  };
-
-  useEffect(() => {
-    return () => {
-      previewUrlsRef.current.forEach((url) =>
-        URL.revokeObjectURL(url)
-      );
-    };
   }, []);
 
   return {

@@ -37,7 +37,13 @@ export default function SolplaceLogsNew() {
 
             {images.map((image) => (
                 <div key={image.id} className={styles.imagePreview}>
-                <Image src={image.preview} alt="첨부 사진" />
+                <Image 
+                    src={image.preview} 
+                    alt="첨부 사진"
+                    width={100}
+                    height={100}
+                    unoptimized
+                />
                 <button
                     type="button"
                     className={styles.removeButton}
