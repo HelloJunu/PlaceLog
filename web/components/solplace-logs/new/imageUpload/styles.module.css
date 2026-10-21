@@ -1,0 +1,92 @@
+.imageSection {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  overflow-x: auto;
+}
+
+.uploadBox {
+  flex: 0 0 5rem;
+  width: 5rem;
+  height: 5rem;
+  cursor: pointer;
+}
+
+.fileInput {
+  position: absolute;
+  width: 0.0625rem;
+  height: 0.0625rem;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.uploadBox {
+  position: relative; 
+}
+
+.uploadBox:focus-within {
+  outline: 2px solid #4c8bf5;
+  outline-offset: 2px;
+}
+
+.uploadImage {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.imagePreview {
+  position: relative;
+  flex: 0 0 5rem;
+  width: 5rem;
+  height: 5rem;
+  overflow: hidden;
+  border-radius: 0.5rem;
+}
+
+.imagePreview img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.imagePreview:hover .removeButton,
+.removeButton:focus-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.removeButton {
+  position: absolute;
+  top: 0.3125rem;
+  right: 0.3125rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: none;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.55);
+  color: white;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+
+.imagePreview:hover .removeButton {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+@media (hover: none) {
+  .removeButton {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
