@@ -1,0 +1,50 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  width: 100%;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.label {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.input,
+.textarea {
+  width: 100%;
+  padding: 0.625rem 0.75rem;
+  border: 1px solid #444;
+  border-radius: 0.5rem;
+  background: transparent;
+  color: inherit;
+  font-size: 1rem;
+  font-family: inherit;
+}
+
+.textarea {
+  resize: vertical;
+}
+
+.input:focus,
+.textarea:focus {
+  outline: 2px solid #4c8bf5;
+  outline-offset: 1px;
+}
+
+/* 읽기 전용 입력창 */
+.readOnly {
+  opacity: 0.7;
+  cursor: default;
+}
+
+.coords {
+  font-size: 0.75rem;
+  opacity: 0.6;
+}

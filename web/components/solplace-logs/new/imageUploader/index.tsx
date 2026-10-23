@@ -1,11 +1,11 @@
 import styles from "./styles.module.css";
-import useImageUpload from "./hook";
+import useImageUploader from "./hook";
 import Image from "next/image";
 import { CloseOutlined } from "@ant-design/icons";
 
-export default function ImageUpload() {
+export default function ImageUploader() {
   const { images, inputRef, handleImageChange, handleRemoveImage } =
-    useImageUpload();
+    useImageUploader();
 
   return (
     <div className={styles.imageSection}>

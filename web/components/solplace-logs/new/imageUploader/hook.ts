@@ -18,7 +18,7 @@ const isImage = (file: File) =>
 const createId = () =>
   `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
 
-export default function useImageUpload() {
+export default function useImageUploader() {
   const [images, setImages] = useState<PreviewImage[]>([]);
   const inputRef = useRef<HTMLInputElement>(null);
   const previewUrlsRef = useRef<Set<string>>(new Set());
