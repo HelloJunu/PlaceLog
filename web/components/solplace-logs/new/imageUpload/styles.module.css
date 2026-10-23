@@ -7,23 +7,22 @@
 }
 
 .uploadBox {
+  position: relative;
   flex: 0 0 5rem;
   width: 5rem;
   height: 5rem;
   cursor: pointer;
 }
 
+/* 투명 input을 박스 전체에 겹침 (display:none 아님) */
 .fileInput {
   position: absolute;
-  width: 0.0625rem;
-  height: 0.0625rem;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
-}
-
-.uploadBox {
-  position: relative; 
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  font-size: 0;
 }
 
 .uploadBox:focus-within {
@@ -54,12 +53,6 @@
   object-fit: cover;
 }
 
-.imagePreview:hover .removeButton,
-.removeButton:focus-visible {
-  opacity: 1;
-  pointer-events: auto;
-}
-
 .removeButton {
   position: absolute;
   top: 0.3125rem;
@@ -79,7 +72,8 @@
   transition: opacity 0.2s;
 }
 
-.imagePreview:hover .removeButton {
+.imagePreview:hover .removeButton,
+.removeButton:focus-visible {
   opacity: 1;
   pointer-events: auto;
 }
