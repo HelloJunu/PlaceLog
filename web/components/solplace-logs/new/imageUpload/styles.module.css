@@ -14,7 +14,6 @@
   cursor: pointer;
 }
 
-/* 투명 input을 박스 전체에 겹침 (display:none 아님) */
 .fileInput {
   position: absolute;
   inset: 0;
