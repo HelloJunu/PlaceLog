@@ -3,8 +3,10 @@
 import { useState } from "react";
 import type { ChangeEvent } from "react";
 
+export const MAX_CONTENT_LENGTH = 100;
+
 export const DEFAULT_LOCATION = {
-  address: "서울특별시 중구 세종대로 110",
+  address: "",
   lat: 37.5662952,
   lng: 126.9779451,
 };
@@ -18,7 +20,7 @@ export default function usePlaceForm() {
     setName(e.target.value);
 
   const handleContentChange = (e: ChangeEvent<HTMLTextAreaElement>) =>
-    setContent(e.target.value);
+    setContent(e.target.value.slice(0, MAX_CONTENT_LENGTH));
 
   return {
     name,
