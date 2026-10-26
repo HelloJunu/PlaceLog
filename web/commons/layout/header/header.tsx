@@ -34,7 +34,7 @@ export function HeaderGlobal() {
     const pathname = usePathname();
     const params = useParams();
 
-    const options = HEADER_OPTIONS.GLOBAL(params)[pathname]
+    const options = HEADER_OPTIONS(params).GLOBAL[pathname]
 
     return (
         <div style={{ display: options ? "block" : "none" }}>
@@ -47,7 +47,7 @@ export function Header({children, ...rest}) {
     const pathname = usePathname();
     const params = useParams();
 
-    const options = HEADER_OPTIONS.LOCAL(params)[pathname]
+    const options = HEADER_OPTIONS(params).LOCAL[pathname]
 
     return (
         <div style={{ display: options ? "block" : "none" }}>
