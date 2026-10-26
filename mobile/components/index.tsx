@@ -10,9 +10,11 @@ export default function Index() {
     const [isConnected, setIsConnected] = useState(false);
 
     useEffect(() => {
-        NetInfo.addEventListener((internet) => {
-            setIsConnected(internet.isConnected ?? false);
-        });
+      const unsubscribe = NetInfo.addEventListener((s) => {
+        setIsConnected(s.isConnected ?? false);
+      });
+      
+      return unsubscribe;
     }, []);
 
     if (!isConnected) return (
@@ -29,6 +31,19 @@ export default function Index() {
       <WebView
         source={{ uri }}
         style={{ flex: 1 }}
+        injectedJavaScriptBeforeContentLoaded={`
+          (function () {
+            const send = (type, args) =>
+              window.ReactNativeWebView.postMessage(
+                JSON.stringify({ type, args: args.map(String) })
+              );
+            console.log = (...a) => send("log", a);
+            console.error = (...a) => send("error", a);
+            window.onerror = (m) => send("error", [m]);
+          })();
+          true;
+        `}
+        onMessage={(e) => console.log("[WEB]", e.nativeEvent.data)}
       />
     </SafeAreaView>
   );
