@@ -1,9 +1,9 @@
-import SolplaceLogsNew from "@/components/solplace-logs/new/page";
+// import SolplaceLogsNew from "@/components/solplace-logs/new/page";
 
 export default function SolplaceLogsNewPage() {
-    return (
-        <div>
-            <SolplaceLogsNew />
-        </div>
-    )
+    // return (
+    //     // <div>
+    //     //     <SolplaceLogsNew />
+    //     // </div>
+    // )
 }

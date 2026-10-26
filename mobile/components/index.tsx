@@ -1,35 +1,57 @@
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { WebView } from "react-native-webview";
-import NetInfo from "@react-native-community/netinfo";
-import { useEffect, useState } from "react";
-import { Image } from "react-native";
+import { Image, Pressable, Text, View } from "react-native";
 import { uri } from "@/secret";
+import useHome, { TABS } from "./hook";
+import { ACTIVE_COLOR, INACTIVE_COLOR, styles } from "./styles";
 
-export default function Index() {
-    const [isConnected, setIsConnected] = useState(false);
+export default function Home() {
+  const { isConnected, activeTab, setActiveTab, bottomInset } = useHome();
 
-    useEffect(() => {
-        NetInfo.addEventListener((internet) => {
-            setIsConnected(internet.isConnected ?? false);
-        });
-    }, []);
-
-    if (!isConnected) return (
-        <Image
-            source={require("../public/images/offline.png")}
-            style={{ flex: 1, width: "100%", height: "100%" }}
-            resizeMode="contain"
-        />
+  if (!isConnected) {
+    return (
+      <Image
+        source={require("../../assets/images/offline.png")}
+        style={styles.offline}
+        resizeMode="contain"
+      />
     );
+  }
 
   return (
-    <SafeAreaView style={{ backgroundColor: "black", flex: 1 }} edges={["top"]} >
-      <StatusBar style="auto" />
-      <WebView
-        source={{ uri }}
-        style={{ flex: 1 }}
-      />
+    <SafeAreaView style={styles.safeArea} edges={["top"]}>
+      <StatusBar style="dark" />
+      <WebView source={{ uri }} style={styles.webview} />
+
+      <View style={[styles.footer, { paddingBottom: bottomInset }]}>
+        {TABS.map((tab) => {
+          const active = tab.key === activeTab;
+          const color = active ? ACTIVE_COLOR : INACTIVE_COLOR;
+
+          return (
+            <Pressable
+              key={tab.key}
+              style={styles.tab}
+              onPress={() => setActiveTab(tab.key)}
+            >
+              <Image
+                source={active ? tab.icon.active : tab.icon.inactive}
+                style={styles.icon}
+                resizeMode="contain"
+              />
+              <Text
+                style={[
+                  styles.label,
+                  { color, fontWeight: active ? "700" : "400" },
+                ]}
+              >
+                {tab.label}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </View>
     </SafeAreaView>
   );
 }
