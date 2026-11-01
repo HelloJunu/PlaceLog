@@ -26,10 +26,12 @@ body {
 }
 
 html {
-  font-size: calc((40 / 9) * 1vw);
+  font-size: clamp(10px, calc((40 / 9) * 1vw), 16px);
 }
 
-* {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
