@@ -9,16 +9,16 @@ const TABS = [
     key: "place",
     label: "플레이스",
     icon: {
-      active: "/images/icons/myLocation.png",
-      inactive: "/images/icons/location.png",
+      active: "/icons/myLocation.png",
+      inactive: "/icons/location.png",
     },
   },
   {
     key: "settings",
     label: "내 설정",
     icon: {
-      active: "/images/icons/mypage.png",
-      inactive: "/images/icons/person.png",
+      active: "/icons/mypage.png",
+      inactive: "/icons/person.png",
     },
   },
 ];
