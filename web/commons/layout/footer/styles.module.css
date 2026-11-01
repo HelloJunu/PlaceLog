@@ -1,0 +1,31 @@
+.footer {
+  display: flex;
+  width: 100%;
+  padding-bottom: env(safe-area-inset-bottom);
+  border-top: 1px solid #eee;
+  background: #fff;
+}
+
+.tab {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  padding: 0.625rem 0;
+  border: none;
+  background: none;
+  color: #aaa;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.label {
+  font-size: 0.6875rem;
+}
+
+.active {
+  color: #111;
+  font-weight: 700;
+}
