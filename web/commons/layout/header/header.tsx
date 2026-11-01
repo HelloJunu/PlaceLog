@@ -1,8 +1,6 @@
 "use client";
 
 import Image from "next/image";
-import logo from "../../images/logo.png";
-import leftArrow from "../../icons/left_arrow.png";
 import styles from "./styles.module.css";
 import { useParams, usePathname } from "next/navigation";
 import { HEADER_OPTIONS } from "./constants";
@@ -13,12 +11,17 @@ const HeaderBase = ({children, hasLogo, hasBack, title, isTransparent}) => {
             <header className={`${styles.headerGlobal} ${isTransparent ? styles.transparent : ""}`}>
                 {hasLogo && (
                     <div className={styles.logo}>
-                        <Image src={logo} alt="Logo" sizes="52px" fill />
+                       <Image src="/images/logo.png" alt="Logo" sizes="52px" fill />
                     </div>
                 )}
                 {hasBack && (
                     <div className={styles.icon}>
-                        <Image src={leftArrow} alt="Left Arrow" sizes="24px" fill />
+                        <Image
+                            src="/icons/left_arrow.png"
+                            alt="뒤로 가기"
+                            sizes="24px"
+                            fill
+                        />
                     </div>
                 )}
                 {title && <div className={styles.title}>{title}</div>}
