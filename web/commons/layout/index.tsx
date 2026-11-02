@@ -12,9 +12,7 @@ export default function Layout({ children }) {
             }}>
                 <HeaderGlobal />
                 <>{children}</>
-                <Footer>
-                    asdf
-                </Footer>
+                <Footer />
             </div>
         </>
     )
