@@ -1,5 +1,5 @@
-import Map from "@/components/map";
+import AddressMap from "@/components/addressMap";
 
 export default function MapPage() {
-    return <Map />;
+    return <AddressMap />;
 }
