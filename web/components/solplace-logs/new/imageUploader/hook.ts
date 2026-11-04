@@ -1,36 +1,21 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useRef } from "react";
 import type { ChangeEvent } from "react";
-
-type PreviewImage = {
-  id: string;
-  file: File;
-  preview: string;
-};
+import { useSolplaceLogsNewStore } from "../store";
 
 const MAX_SIZE = 5 * 1024 * 1024;
 
+// 앱(WebView)에서는 type이 빈 문자열로 오는 경우가 있어 확장자도 함께 확인
 const isImage = (file: File) =>
   file.type.startsWith("image/") ||
   /\.(jpe?g|png|gif|webp|heic|heif)$/i.test(file.name);
 
-const createId = () =>
-  `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
-
-export default function useImageUploader() {
-  const [images, setImages] = useState<PreviewImage[]>([]);
+export default function useImageUpload() {
+  const images = useSolplaceLogsNewStore((s) => s.images);
+  const addImages = useSolplaceLogsNewStore((s) => s.addImages);
+  const removeImage = useSolplaceLogsNewStore((s) => s.removeImage);
   const inputRef = useRef<HTMLInputElement>(null);
-  const previewUrlsRef = useRef<Set<string>>(new Set());
-
-  useEffect(() => {
-    const urls = previewUrlsRef.current;
-
-    return () => {
-      urls.forEach((url) => URL.revokeObjectURL(url));
-      urls.clear();
-    };
-  }, []);
 
   const handleImageChange = (event: ChangeEvent<HTMLInputElement>) => {
     const input = event.currentTarget;
@@ -40,37 +25,17 @@ export default function useImageUploader() {
     const rejected = all.length - files.length;
 
     if (rejected > 0) {
-      alert(`${rejected}장은 이미지가 아니거나 용량이 커서 제외합니다.`);
+      alert(`${rejected}장은 이미지가 아니거나 용량(5MB)이 커서 제외됐어요.`);
     }
 
-    const newImages = files.map((file) => {
-      const preview = URL.createObjectURL(file);
-      previewUrlsRef.current.add(preview);
-
-      return { id: createId(), file, preview };
-    });
-
-    setImages((prev) => [...prev, ...newImages]);
+    addImages(files);
     input.value = "";
   };
-
-  const handleRemoveImage = useCallback((id: string) => {
-    setImages((prev) => {
-      const target = prev.find((image) => image.id === id);
-
-      if (target) {
-        URL.revokeObjectURL(target.preview);
-        previewUrlsRef.current.delete(target.preview);
-      }
-
-      return prev.filter((image) => image.id !== id);
-    });
-  }, []);
 
   return {
     images,
     inputRef,
     handleImageChange,
-    handleRemoveImage,
+    handleRemoveImage: removeImage,
   };
 }

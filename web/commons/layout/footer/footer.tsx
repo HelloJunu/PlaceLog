@@ -2,7 +2,9 @@
 
 import { useState } from "react";
 import Image from "next/image";
+import { usePathname } from "next/navigation";
 import styles from "./styles.module.css";
+import { FOOTER_HIDDEN_PATHS, FOOTER_VISIBLE_PATHS } from "./constants";
 
 const TABS = [
   {
@@ -25,6 +27,10 @@ const TABS = [
 
 export function Footer() {
   const [activeTab, setActiveTab] = useState("place");
+  const pathname = usePathname();
+
+  if (FOOTER_HIDDEN_PATHS.includes(pathname)) return null;
+  if (!FOOTER_VISIBLE_PATHS.includes(pathname)) return null;
 
   return (
     <>
