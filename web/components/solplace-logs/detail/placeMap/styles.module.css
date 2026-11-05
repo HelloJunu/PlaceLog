@@ -1,0 +1,32 @@
+.wrap {
+  position: relative;
+  height: 6.5rem;
+  margin-top: 0.75rem;
+  overflow: hidden;
+  border-radius: 0.75rem;
+  background: #f2f2f2;
+  isolation: isolate;
+}
+
+/* 넓은 화면(웹)에서는 지도를 더 높게 */
+@media (min-width: 768px) {
+  .wrap {
+    height: 14rem;
+  }
+}
+
+.map {
+  position: absolute;
+  inset: 0;
+}
+
+.message {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #888;
+  font-size: 0.75rem;
+}

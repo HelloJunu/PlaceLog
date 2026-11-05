@@ -1,0 +1,61 @@
+"use client";
+
+import Image from "next/image";
+import { CaretDownOutlined, CaretUpOutlined } from "@ant-design/icons";
+import { Header } from "@/commons/layout/header/header";
+import styles from "./styles.module.css";
+import useSolplaceLogsDetail from "./hook";
+import PhotoScroller from "./photoScroller";
+import PlaceMap from "./placeMap";
+
+export default function SolplaceLogsDetail() {
+  const { log, isMapOpen, toggleMap } = useSolplaceLogsDetail();
+
+  return (
+    <div className={styles.container}>
+      {/* 로컬 헤더 (투명, 사진 위에 겹침) */}
+      <Header />
+
+      <PhotoScroller images={log.images} />
+
+      <section className={styles.info}>
+        <div className={styles.titleRow}>
+          <h1 className={styles.name}>{log.name}</h1>
+          <button type="button" className={styles.editButton} aria-label="수정">
+            <Image src="/icons/edit.png" alt="" width={20} height={20} />
+          </button>
+        </div>
+
+        <div className={styles.addressRow}>
+          <Image
+            src="/icons/location.png"
+            alt=""
+            width={12}
+            height={12}
+            className={styles.pinIcon}
+          />
+          <span className={styles.address}>{log.address}</span>
+          <button
+            type="button"
+            className={styles.mapToggle}
+            onClick={toggleMap}
+            aria-expanded={isMapOpen}
+          >
+            {isMapOpen ? "지도 접기" : "지도 보기"}
+            {isMapOpen ? <CaretUpOutlined /> : <CaretDownOutlined />}
+          </button>
+        </div>
+
+        <div className={`${styles.accordion} ${isMapOpen ? styles.open : ""}`}>
+          <div className={styles.accordionInner}>
+            <PlaceMap lat={log.lat} lng={log.lng} isOpen={isMapOpen} />
+          </div>
+        </div>
+      </section>
+
+      <div className={styles.divider} />
+
+      <p className={styles.content}>{log.content}</p>
+    </div>
+  );
+}

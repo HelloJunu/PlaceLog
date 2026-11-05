@@ -1,0 +1,108 @@
+.container {
+  position: relative; /* 투명 헤더가 사진 위에 겹치도록 */
+  min-height: 100dvh;
+  background: #fff;
+  color: #111;
+}
+
+.info {
+  padding: 1rem 1.25rem;
+}
+
+.titleRow {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.name {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.editButton {
+  display: flex;
+  flex: 0 0 auto;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+
+.editButton img {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.addressRow {
+  display: flex;
+  gap: 0.25rem;
+  align-items: center;
+  margin-top: 0.5rem;
+  color: #555;
+  font-size: 0.75rem;
+}
+
+.pinIcon {
+  flex: 0 0 auto;
+  width: 0.75rem;
+  height: 0.75rem;
+}
+
+.address {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mapToggle {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 0.125rem;
+  align-items: center;
+  padding: 0;
+  border: none;
+  background: none;
+  color: #111;
+  font-size: 0.75rem;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+/* 지도 아코디언: 높이를 0 ↔ 내용 높이로 부드럽게 전환 */
+.accordion {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.25s ease;
+}
+
+.accordion.open {
+  grid-template-rows: 1fr;
+}
+
+.accordionInner {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.divider {
+  height: 1px;
+  margin: 0 1.25rem;
+  background: #eee;
+}
+
+.content {
+  margin: 0;
+  padding: 1.25rem 1.25rem 2rem;
+  color: #333;
+  font-size: 0.8125rem;
+  line-height: 1.7;
+  white-space: pre-line; /* 문단 구분(빈 줄) 유지 */
+  word-break: break-word;
+}

@@ -1,0 +1,54 @@
+.wrap {
+  position: relative;
+}
+
+/* 좌우 스크롤 + 한 장씩 멈춤 */
+.scroller {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.scroller::-webkit-scrollbar {
+  display: none;
+}
+
+/* 시안 비율 3:4 (넓은 화면에서 너무 커지지 않게 상한) */
+.photo {
+  position: relative;
+  flex: 0 0 100%;
+  aspect-ratio: 3 / 4;
+  max-height: 40rem;
+  background: #eee;
+  scroll-snap-align: start;
+}
+
+.image {
+  object-fit: cover;
+}
+
+.empty {
+  aspect-ratio: 3 / 4;
+  max-height: 40rem;
+  background: #eee;
+}
+
+.counter {
+  position: absolute;
+  right: 0.75rem;
+  bottom: 0.75rem;
+  padding: 0.125rem 0.5rem;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  font-size: 0.6875rem;
+}
+
+/* 마우스 환경에서만 클릭 가능 표시 */
+@media (hover: hover) and (pointer: fine) {
+  .clickable {
+    cursor: pointer;
+  }
+}
