@@ -14,7 +14,7 @@ export default function SolplaceLogsDetail() {
   return (
     <div className={styles.container}>
       {/* 로컬 헤더 (투명, 사진 위에 겹침) */}
-      <Header />
+      <Header title={log.name} />
 
       <PhotoScroller images={log.images} />
 

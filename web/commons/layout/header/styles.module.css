@@ -50,3 +50,10 @@
 .emptyDiv {
     height: 3rem;
 }
+
+.icon {
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+}

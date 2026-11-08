@@ -2,10 +2,20 @@
 
 import Image from "next/image";
 import styles from "./styles.module.css";
-import { useParams, usePathname } from "next/navigation";
+import { useParams, usePathname, useRouter } from "next/navigation";
 import { HEADER_OPTIONS } from "./constants";
 
-const HeaderBase = ({children, hasLogo, hasBack, title, isTransparent}) => {
+interface HeaderBaseProps {
+  children?: React.ReactNode;
+  hasLogo?: boolean;
+  hasBack?: boolean;
+  title?: string;
+  isTransparent?: boolean;
+}
+
+const HeaderBase = ({children, hasLogo, hasBack, title, isTransparent}:  HeaderBaseProps) => {
+    const router = useRouter();
+
     return (
         <>
             <header className={`${styles.headerGlobal} ${isTransparent ? styles.transparent : ""}`}>
@@ -15,14 +25,14 @@ const HeaderBase = ({children, hasLogo, hasBack, title, isTransparent}) => {
                     </div>
                 )}
                 {hasBack && (
-                    <div className={styles.icon}>
-                        <Image
-                            src="/icons/left_arrow.png"
-                            alt="뒤로 가기"
-                            sizes="24px"
-                            fill
-                        />
-                    </div>
+                    <button
+                        type="button"
+                        className={styles.icon}
+                        aria-label="뒤로 가기"
+                        onClick={() => router.back()}
+                    >
+                        <Image src="/icons/left_arrow.png" alt="" sizes="24px" fill />
+                    </button>
                 )}
                 {title && <div className={styles.title}>{title}</div>}
                 {children ? <>{children}</> : <></>}
