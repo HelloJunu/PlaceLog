@@ -4,7 +4,7 @@ import { useState } from "react";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import styles from "./styles.module.css";
-import { FOOTER_HIDDEN_PATHS, FOOTER_VISIBLE_PATHS } from "./constants";
+import { FOOTER_VISIBLE_PATHS } from "./constants";
 
 const TABS = [
   {
@@ -29,7 +29,7 @@ export function Footer() {
   const [activeTab, setActiveTab] = useState("place");
   const pathname = usePathname();
 
-  if (FOOTER_HIDDEN_PATHS.includes(pathname)) return null;
+  // 보여줄 경로가 아니면 푸터를 그리지 않음
   if (!FOOTER_VISIBLE_PATHS.includes(pathname)) return null;
 
   return (

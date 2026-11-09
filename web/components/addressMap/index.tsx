@@ -6,16 +6,18 @@ import styles from "./styles.module.css";
 import useAddressMap, { type Location } from "./hook";
 import { useSolplaceLogsNewStore } from "@/components/solplace-logs/new/store";
 
-export default function AddressMap() {
-  const router = useRouter();
-  const location = useSolplaceLogsNewStore((s) => s.location);
-  const setLocation = useSolplaceLogsNewStore((s) => s.setLocation);
+interface LocationPickerProps {
+  initialLocation: Location;
+  confirmLabel: string;
+  onConfirm: (location: Location) => void;
+}
 
-  const handleSelect = (selected: Location) => {
-    setLocation(selected);
-    router.back(); // 등록 화면으로 복귀 (입력값은 store에 남아 있음)
-  };
-
+// 위치 선택 화면 (등록, 수정이 함께 사용)
+export function LocationPicker({
+  initialLocation,
+  confirmLabel,
+  onConfirm,
+}: LocationPickerProps) {
   const {
     mapRef,
     address,
@@ -31,7 +33,7 @@ export default function AddressMap() {
     handleKeywordChange,
     handleSearch,
     handleSelectResult,
-  } = useAddressMap(location, handleSelect);
+  } = useAddressMap(initialLocation, onConfirm);
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -50,7 +52,6 @@ export default function AddressMap() {
           </svg>
         </div>
 
-        {/* 검색 결과: 하단 주소 칸 바로 위에 표시 */}
         {isEditing && searchState !== "idle" && (
           <div className={styles.searchPanel}>
             {searchState === "loading" && (
@@ -134,9 +135,29 @@ export default function AddressMap() {
           onClick={handleConfirm}
           disabled={!canConfirm}
         >
-          이 위치로 등록
+          {confirmLabel}
         </button>
       </div>
     </div>
+  );
+}
+
+// 등록 화면용: 등록 스토어와 연결 (기존 동작 그대로)
+export default function AddressMap() {
+  const router = useRouter();
+  const location = useSolplaceLogsNewStore((s) => s.location);
+  const setLocation = useSolplaceLogsNewStore((s) => s.setLocation);
+
+  const handleSelect = (selected: Location) => {
+    setLocation(selected);
+    router.back();
+  };
+
+  return (
+    <LocationPicker
+      initialLocation={location}
+      confirmLabel="이 위치로 등록"
+      onConfirm={handleSelect}
+    />
   );
 }

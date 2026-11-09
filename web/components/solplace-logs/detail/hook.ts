@@ -1,10 +1,11 @@
 "use client";
 
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { getMockSolplaceLog } from "./mock";
 
 export default function useSolplaceLogsDetail() {
+  const router = useRouter();
   const params = useParams<{ solplaceLogId: string }>();
   const log = useMemo(
     () => getMockSolplaceLog(params.solplaceLogId),
@@ -15,5 +16,8 @@ export default function useSolplaceLogsDetail() {
   const [isMapOpen, setIsMapOpen] = useState(false);
   const toggleMap = () => setIsMapOpen((prev) => !prev);
 
-  return { log, isMapOpen, toggleMap };
+  // 수정 화면으로 이동
+  const handleEditClick = () => router.push(`/solplace-logs/${log.id}/edit`);
+
+  return { log, isMapOpen, toggleMap, handleEditClick };
 }

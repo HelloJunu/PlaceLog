@@ -9,7 +9,7 @@ import PhotoScroller from "./photoScroller";
 import PlaceMap from "./placeMap";
 
 export default function SolplaceLogsDetail() {
-  const { log, isMapOpen, toggleMap } = useSolplaceLogsDetail();
+  const { log, isMapOpen, toggleMap, handleEditClick } = useSolplaceLogsDetail();
 
   return (
     <div className={styles.container}>
@@ -21,7 +21,7 @@ export default function SolplaceLogsDetail() {
       <section className={styles.info}>
         <div className={styles.titleRow}>
           <h1 className={styles.name}>{log.name}</h1>
-          <button type="button" className={styles.editButton} aria-label="수정">
+          <button type="button" className={styles.editButton} aria-label="수정" onClick={handleEditClick}>
             <Image src="/icons/edit.png" alt="" width={20} height={20} />
           </button>
         </div>

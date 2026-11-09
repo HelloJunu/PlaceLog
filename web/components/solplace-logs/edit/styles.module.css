@@ -1,0 +1,10 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  box-sizing: border-box;
+  min-height: 100dvh;
+  padding: 1.25rem 1rem calc(2rem + env(safe-area-inset-bottom));
+  background: #fff;
+  color: #111;
+}
