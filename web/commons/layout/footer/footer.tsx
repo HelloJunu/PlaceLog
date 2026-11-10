@@ -34,7 +34,7 @@ export function Footer() {
 
   return (
     <>
-      <div style={{ flex: 1 }} />
+      {/* <div style={{ flex: 1 }} /> */}
       <footer className={styles.footer}>
         {TABS.map((tab) => {
           const active = tab.key === activeTab;

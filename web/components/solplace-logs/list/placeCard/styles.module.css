@@ -1,0 +1,52 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  color: inherit;
+  text-decoration: none;
+}
+
+/* 시안 비율 3:4 */
+.photo {
+  position: relative;
+  aspect-ratio: 3 / 4;
+  margin-bottom: 0.25rem;
+  overflow: hidden;
+  border-radius: 0.5rem;
+  background: #eee;
+}
+
+.image {
+  object-fit: cover;
+}
+
+.name,
+.description {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.name {
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.description {
+  color: #666;
+  font-size: 0.6875rem;
+}
+
+.address {
+  display: flex;
+  gap: 0.1875rem;
+  align-items: center;
+  color: #555;
+  font-size: 0.625rem;
+}
+
+.pin {
+  flex: 0 0 auto;
+  width: 0.625rem;
+  height: 0.625rem;
+}

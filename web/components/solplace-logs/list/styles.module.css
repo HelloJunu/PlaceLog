@@ -1,0 +1,84 @@
+.container {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  box-sizing: border-box;
+  /* 고정 푸터에 가려지지 않게 아래 여백 */
+  padding: 1rem 1rem calc(var(--footer-height) + env(safe-area-inset-bottom) + 1rem);
+  background: #fff;
+  color: #111;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* 빈 목록: 남은 공간의 가운데에 표시 */
+.empty {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  color: #888;
+  font-size: 0.75rem;
+}
+
+.sentinel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.5rem;
+  color: #999;
+  font-size: 0.75rem;
+}
+
+.error {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  align-items: center;
+  padding: 1rem 0;
+  color: #666;
+  font-size: 0.75rem;
+}
+
+.error p {
+  margin: 0;
+}
+
+.retry {
+  padding: 0.5rem 1rem;
+  border: 1px solid #ddd;
+  border-radius: 999px;
+  background: #fff;
+  color: #111;
+  font-size: 0.75rem;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+/* 푸터 위에 고정된 + 버튼 */
+.fab {
+  position: fixed;
+  right: 1rem;
+  bottom: calc(var(--footer-height) + env(safe-area-inset-bottom) + 1rem);
+  z-index: 40; /* 푸터(50)보다 아래 */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 3rem;
+  height: 3rem;
+  border: none;
+  border-radius: 50%;
+  background: #2b73e8;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+  color: #fff;
+  font-size: 1.25rem;
+  cursor: pointer;
+}

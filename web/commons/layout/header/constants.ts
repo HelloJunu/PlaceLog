@@ -8,6 +8,7 @@ export const HEADER_OPTIONS = (params: { solplaceLogId?: string }) => ({
         [`/solplace-logs/${params.solplaceLogId}/edit/map`]: {
             hasLogo: false, hasBack: true, title: "", isTransparent: true,
         },
+        "/solplace-logs": { hasLogo: false, hasBack: false, title: "플레이스" },
     },
 
     LOCAL: {
