@@ -33,6 +33,12 @@
           "resizeMode": "contain",
           "backgroundColor": "#ffffff"
         }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "지도에서 내 위치를 표시하기 위해 위치 정보를 사용해요."
+        }
       ]
     ],
     "experiments": {

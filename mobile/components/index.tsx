@@ -7,7 +7,7 @@ import useHome from "./hook";
 import { styles } from "./styles";
 
 export default function Home() {
-  const { isConnected } = useHome();
+  const { isConnected, webviewRef, handleMessage } = useHome();
 
   if (!isConnected) {
     return (
@@ -22,7 +22,12 @@ export default function Home() {
   return (
     <SafeAreaView style={styles.safeArea} edges={["top"]}>
       <StatusBar style="dark" />
-      <WebView source={{ uri }} style={styles.webview} />
+      <WebView
+        ref={webviewRef}
+        source={{ uri }}
+        style={styles.webview}
+        onMessage={handleMessage}
+      />
     </SafeAreaView>
   );
 }
