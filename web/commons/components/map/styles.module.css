@@ -2,7 +2,9 @@
   display: flex;
   flex: 1;
   flex-direction: column;
+  box-sizing: border-box;
   min-height: 0;
+  padding-top: env(safe-area-inset-top); /* 노치 영역 침범 방지 */
   background: #fff;
 }
 

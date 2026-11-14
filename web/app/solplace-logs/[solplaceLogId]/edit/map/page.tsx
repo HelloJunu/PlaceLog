@@ -1,5 +1,10 @@
-import EditMapScreen from "@/components/solplace-logs/edit/mapScreen";
+import { Suspense } from "react";
+import MapPicker from "@/commons/components/map";
 
 export default function Page() {
-  return <EditMapScreen />;
+  return (
+    <Suspense>
+      <MapPicker confirmLabel="이 위치로 수정" />
+    </Suspense>
+  );
 }

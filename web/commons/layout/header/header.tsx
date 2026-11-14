@@ -56,7 +56,7 @@ export function HeaderGlobal() {
     );
 }
 
-export function Header({children, ...rest}) {
+export function Header({children, ...rest}: HeaderBaseProps) {
     const pathname = usePathname();
     const params = useParams();
 

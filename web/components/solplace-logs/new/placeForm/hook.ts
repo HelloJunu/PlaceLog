@@ -1,30 +1,52 @@
 "use client";
 
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useState } from "react";
 import type { ChangeEvent } from "react";
-import { MAX_CONTENT_LENGTH, useSolplaceLogsNewStore } from "../store";
+import {
+  buildMapUrl,
+  readPlaceQuery,
+  toQueryString,
+} from "@/commons/components/map/query";
 
-export { MAX_CONTENT_LENGTH };
+export const MAX_CONTENT_LENGTH = 100;
 
 export default function usePlaceForm() {
-  const name = useSolplaceLogsNewStore((s) => s.name);
-  const content = useSolplaceLogsNewStore((s) => s.content);
-  const location = useSolplaceLogsNewStore((s) => s.location);
-  const setName = useSolplaceLogsNewStore((s) => s.setName);
-  const setContent = useSolplaceLogsNewStore((s) => s.setContent);
-  const setLocation = useSolplaceLogsNewStore((s) => s.setLocation);
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+
+  // 이름/내용: 지도에 다녀온 경우 쿼리스트링 값으로 시작
+  const [name, setName] = useState(() => readPlaceQuery(searchParams).name);
+  const [content, setContent] = useState(() =>
+    readPlaceQuery(searchParams).content.slice(0, MAX_CONTENT_LENGTH)
+  );
+
+  // 주소/좌표: URL이 단일 출처 (지도 화면에서만 바뀜)
+  const { address, lat, lng } = readPlaceQuery(searchParams);
+  const location = { address, lat, lng };
 
   const handleNameChange = (e: ChangeEvent<HTMLInputElement>) =>
     setName(e.target.value);
 
   const handleContentChange = (e: ChangeEvent<HTMLTextAreaElement>) =>
-    setContent(e.target.value);
+    setContent(e.target.value.slice(0, MAX_CONTENT_LENGTH));
+
+  const onAddressClick = () => {
+    const values = { name, content, address, lat, lng };
+
+    // 지도에서 뒤로 가기로 돌아와도 입력값이 복원되도록 현재 주소에도 저장 (샬로우 라우팅)
+    window.history.replaceState(null, "", `${pathname}?${toQueryString(values)}`);
+
+    router.push(buildMapUrl("/solplace-logs/new/map", pathname, values));
+  };
 
   return {
     name,
     content,
     location,
-    setLocation,
     handleNameChange,
     handleContentChange,
+    onAddressClick,
   };
 }

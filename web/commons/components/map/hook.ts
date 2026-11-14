@@ -1,14 +1,10 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
+import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { loadKakaoMaps } from "./kakao";
-
-export interface Location {
-  address: string;
-  lat: number;
-  lng: number;
-}
+import { readPlaceQuery, sanitizeRedirect } from "./query";
 
 export interface SearchResult {
   id: string;
@@ -20,27 +16,33 @@ export interface SearchResult {
 
 type SearchState = "idle" | "loading" | "done" | "empty" | "error";
 
-export default function useAddressMap(
-  initialLocation: Location,
-  onConfirm: (location: Location) => void
-) {
+// 샬로우 라우팅: 페이지 이동 없이 주소창의 쿼리만 교체 (useSearchParams가 다시 그림)
+const writeLocationToUrl = (lat: number, lng: number, address: string) => {
+  const params = new URLSearchParams(window.location.search);
+  params.set("lat", String(lat));
+  params.set("lng", String(lng));
+  params.set("address", address);
+  window.history.replaceState(
+    null,
+    "",
+    `${window.location.pathname}?${params.toString()}`
+  );
+};
+
+export default function useMapPicker() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+
+  // 주소는 URL이 단일 출처
+  const { address } = readPlaceQuery(searchParams);
+
   const mapRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<any>(null);
   const updateAddressRef = useRef<(() => void) | null>(null);
-
-  // 지도 이벤트는 한 번만 등록해서, 최신 상태는 ref로 읽음
   const editingRef = useRef(false);
   const userMovedRef = useRef(false);
 
-  const [address, setAddress] = useState(initialLocation.address);
-  const [center, setCenter] = useState({
-    lat: initialLocation.lat,
-    lng: initialLocation.lng,
-  });
-  const [status, setStatus] = useState<"loading" | "ready" | "error">(
-    "loading"
-  );
-
+  const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   const [isEditing, setIsEditing] = useState(false);
   const [keyword, setKeyword] = useState("");
   const [results, setResults] = useState<SearchResult[]>([]);
@@ -48,6 +50,9 @@ export default function useAddressMap(
 
   useEffect(() => {
     let cancelled = false;
+    let requestSeq = 0;
+    const mapPath = window.location.pathname;
+    const initial = readPlaceQuery(new URLSearchParams(window.location.search));
 
     loadKakaoMaps()
       .then(() => {
@@ -55,23 +60,27 @@ export default function useAddressMap(
 
         const { kakao } = window;
         const map = new kakao.maps.Map(mapRef.current, {
-          center: new kakao.maps.LatLng(
-            initialLocation.lat,
-            initialLocation.lng
-          ),
+          center: new kakao.maps.LatLng(initial.lat, initial.lng),
           level: 3,
         });
         const geocoder = new kakao.maps.services.Geocoder();
 
-        // 지도 중심 좌표 → 주소 변환 (핀은 화면 중앙에 고정)
+        // 중앙(핀) 좌표 → 주소 → URL에 반영
         const updateAddress = () => {
           const c = map.getCenter();
           const lat = c.getLat();
           const lng = c.getLng();
-          setCenter({ lat, lng });
+          const seq = ++requestSeq;
 
           geocoder.coord2Address(lng, lat, (result: any, st: string) => {
-            if (cancelled) return;
+            // 오래된 응답이거나 이미 다른 페이지로 이동했으면 무시
+            if (
+              cancelled ||
+              seq !== requestSeq ||
+              window.location.pathname !== mapPath
+            ) {
+              return;
+            }
 
             const found =
               st === kakao.maps.services.Status.OK && result[0]
@@ -79,9 +88,9 @@ export default function useAddressMap(
                   result[0].address.address_name)
                 : "";
 
-            setAddress(found);
+            writeLocationToUrl(lat, lng, found);
 
-            // 사용자가 지도를 직접 움직였고 입력 모드라면 입력창도 새 주소로 바꿈
+            // 입력 모드에서 손으로 움직였다면 입력창도 새 주소로
             if (userMovedRef.current) {
               userMovedRef.current = false;
               if (editingRef.current) {
@@ -103,7 +112,6 @@ export default function useAddressMap(
         kakao.maps.event.addListener(map, "idle", updateAddress);
         updateAddress();
         setStatus("ready");
-        // 컨테이너 크기가 확정된 뒤 다시 계산
         setTimeout(() => map.relayout(), 0);
       })
       .catch((error) => {
@@ -114,11 +122,8 @@ export default function useAddressMap(
     return () => {
       cancelled = true;
     };
-    // 지도는 열릴 때 한 번만 만듦
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // 주소 칸을 눌러 입력 모드 시작
   const startEditing = () => {
     if (editingRef.current) return;
     editingRef.current = true;
@@ -128,7 +133,6 @@ export default function useAddressMap(
     setSearchState("idle");
   };
 
-  // 입력 모드 종료 (취소 또는 결과 선택 후)
   const cancelEditing = () => {
     editingRef.current = false;
     setIsEditing(false);
@@ -200,7 +204,6 @@ export default function useAddressMap(
     });
   };
 
-  // 검색 결과를 누르면 그 위치로 이동하고 입력 모드 종료
   const handleSelectResult = (result: SearchResult) => {
     const map = mapInstanceRef.current;
     if (!map) return;
@@ -213,16 +216,20 @@ export default function useAddressMap(
     cancelEditing();
   };
 
-  // 입력 모드에서도 등록 가능: 입력창이 비었거나 현재 주소와 같을 때
-  // (검색어만 입력해 둔 상태로 등록되는 실수를 막음)
   const canConfirm =
     status === "ready" &&
     address !== "" &&
     (!isEditing || keyword === "" || keyword === address);
 
+  // redirect 경로로 이동 (최신 주소·좌표가 담긴 쿼리를 그대로 전달)
   const handleConfirm = () => {
     if (!canConfirm) return;
-    onConfirm({ address, ...center });
+
+    const params = new URLSearchParams(window.location.search);
+    const redirect = sanitizeRedirect(params.get("redirect"));
+    params.delete("redirect");
+
+    router.replace(`${redirect}?${params.toString()}`);
   };
 
   return {

@@ -1,15 +1,27 @@
 "use client";
 
-import { useParams, useRouter } from "next/navigation";
-import { useEffect, useMemo } from "react";
+import {
+  useParams,
+  usePathname,
+  useRouter,
+  useSearchParams,
+} from "next/navigation";
+import { useEffect, useMemo, useState } from "react";
 import type { ChangeEvent } from "react";
 import { useToastStore } from "@/commons/components/toast/store";
+import {
+  buildMapUrl,
+  readPlaceQuery,
+  toQueryString,
+} from "@/commons/components/map/query";
 import { getMockSolplaceLog } from "../detail/mock";
 import useImageEditor from "./imageEditor/hook";
 import { MAX_CONTENT_LENGTH, useSolplaceLogsEditStore } from "./store";
 
 export default function useSolplaceLogsEdit() {
   const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
   const params = useParams<{ solplaceLogId: string }>();
   const id = params.solplaceLogId;
   const showToast = useToastStore((s) => s.show);
@@ -18,30 +30,36 @@ export default function useSolplaceLogsEdit() {
   const log = useMemo(() => getMockSolplaceLog(id), [id]);
 
   const imageEditor = useImageEditor();
-
   const logId = useSolplaceLogsEditStore((s) => s.logId);
-  const name = useSolplaceLogsEditStore((s) => s.name);
-  const content = useSolplaceLogsEditStore((s) => s.content);
-  const location = useSolplaceLogsEditStore((s) => s.location);
-  const setName = useSolplaceLogsEditStore((s) => s.setName);
-  const setContent = useSolplaceLogsEditStore((s) => s.setContent);
   const startPickingLocation = useSolplaceLogsEditStore(
     (s) => s.startPickingLocation
   );
 
+  // 지도에 다녀온 경우(쿼리스트링에 좌표가 있음)는 그 값으로, 처음 들어온 경우는 등록한 값으로 시작
+  const hasQuery = searchParams.has("lat");
+  const query = readPlaceQuery(searchParams);
+
+  const [name, setName] = useState(() => (hasQuery ? query.name : log.name));
+  const [content, setContent] = useState(() =>
+    (hasQuery ? query.content : log.content).slice(0, MAX_CONTENT_LENGTH)
+  );
+
+  // 주소/좌표: URL이 단일 출처 (지도 화면에서만 바뀜)
+  const location = hasQuery
+    ? { address: query.address, lat: query.lat, lng: query.lng }
+    : { address: log.address, lat: log.lat, lng: log.lng };
+
+  // 이미지: 처음 들어오면 등록한 사진으로 채우고, 지도에 다녀온 경우는 그대로 유지
   useEffect(() => {
     const store = useSolplaceLogsEditStore.getState();
 
-    if (store.isPickingLocation) {
-      // 지도 화면에 다녀온 경우: 입력 중이던 값을 그대로 유지
+    if (store.isPickingLocation && store.logId === id) {
       store.finishPickingLocation();
     } else {
-      // 처음 들어온 경우: 등록했던 값으로 채움
-      store.init(log);
+      store.init(id, log.images);
     }
 
     return () => {
-      // 지도 화면으로 가는 경우가 아니면 화면을 벗어날 때 비움
       const latest = useSolplaceLogsEditStore.getState();
       if (!latest.isPickingLocation) latest.reset();
     };
@@ -53,11 +71,17 @@ export default function useSolplaceLogsEdit() {
     setName(e.target.value);
 
   const handleContentChange = (e: ChangeEvent<HTMLTextAreaElement>) =>
-    setContent(e.target.value);
+    setContent(e.target.value.slice(0, MAX_CONTENT_LENGTH));
 
   const handleAddressClick = () => {
     startPickingLocation();
-    router.push(`/solplace-logs/${id}/edit/map`);
+
+    const values = { name, content, ...location };
+
+    // 지도에서 뒤로 가기로 돌아와도 입력값이 복원되도록 현재 주소에도 저장 (샬로우 라우팅)
+    window.history.replaceState(null, "", `${pathname}?${toQueryString(values)}`);
+
+    router.push(buildMapUrl(`/solplace-logs/${id}/edit/map`, pathname, values));
   };
 
   const canSubmit = name.trim().length >= 1 && content.trim().length >= 1;
@@ -73,9 +97,7 @@ export default function useSolplaceLogsEdit() {
       address: location.address,
       lat: location.lat,
       lng: location.lng,
-      // 삭제하지 않은 기존 사진
       keptImages: images.filter((image) => !image.file).map((i) => i.src),
-      // 새로 추가한 사진
       newImages: images.filter((image) => image.file).map((i) => i.file),
     };
 
@@ -83,7 +105,7 @@ export default function useSolplaceLogsEdit() {
     console.log("수정 데이터", payload);
 
     showToast("플레이스 수정 완료");
-    router.replace(`/solplace-logs/${id}`); // replace: 뒤로 가기로 수정 화면에 돌아오지 않게
+    router.replace(`/solplace-logs/${id}`);
   };
 
   return {

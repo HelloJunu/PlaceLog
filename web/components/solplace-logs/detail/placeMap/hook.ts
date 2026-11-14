@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
-import { loadKakaoMaps } from "@/components/addressMap/kakao";
+import { loadKakaoMaps } from "@/commons/components/map/kakao";
 import { useEffect, useRef, useState } from "react";
 
 

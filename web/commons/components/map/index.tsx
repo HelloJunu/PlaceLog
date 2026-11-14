@@ -1,23 +1,15 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import type { FormEvent } from "react";
 import styles from "./styles.module.css";
-import useAddressMap, { type Location } from "./hook";
-import { useSolplaceLogsNewStore } from "@/components/solplace-logs/new/store";
+import useMapPicker from "./hook";
 
-interface LocationPickerProps {
-  initialLocation: Location;
-  confirmLabel: string;
-  onConfirm: (location: Location) => void;
+interface MapPickerProps {
+  confirmLabel: string; // "이 위치로 등록" / "이 위치로 수정"
 }
 
-// 위치 선택 화면 (등록, 수정이 함께 사용)
-export function LocationPicker({
-  initialLocation,
-  confirmLabel,
-  onConfirm,
-}: LocationPickerProps) {
+// 지도등록, 지도수정이 함께 쓰는 공통 지도 컴포넌트
+export default function MapPicker({ confirmLabel }: MapPickerProps) {
   const {
     mapRef,
     address,
@@ -33,7 +25,7 @@ export function LocationPicker({
     handleKeywordChange,
     handleSearch,
     handleSelectResult,
-  } = useAddressMap(initialLocation, onConfirm);
+  } = useMapPicker();
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -45,6 +37,7 @@ export function LocationPicker({
       <div className={styles.mapArea}>
         <div ref={mapRef} className={styles.map} />
 
+        {/* 중앙 마커는 고정, 아래 지도만 움직임 */}
         <div className={styles.pin}>
           <span className={styles.pinLabel}>플레이스 위치</span>
           <svg width="36" height="36" viewBox="0 0 24 24" fill="#111">
@@ -139,25 +132,5 @@ export function LocationPicker({
         </button>
       </div>
     </div>
-  );
-}
-
-// 등록 화면용: 등록 스토어와 연결 (기존 동작 그대로)
-export default function AddressMap() {
-  const router = useRouter();
-  const location = useSolplaceLogsNewStore((s) => s.location);
-  const setLocation = useSolplaceLogsNewStore((s) => s.setLocation);
-
-  const handleSelect = (selected: Location) => {
-    setLocation(selected);
-    router.back();
-  };
-
-  return (
-    <LocationPicker
-      initialLocation={location}
-      confirmLabel="이 위치로 등록"
-      onConfirm={handleSelect}
-    />
   );
 }
