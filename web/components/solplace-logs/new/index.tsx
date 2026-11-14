@@ -7,13 +7,15 @@ import ImageUploader from "./imageUploader";
 import PlaceForm from "./placeForm";
 
 export default function SolplaceLogsNew() {
-  const { placeForm, canSubmit } = useSolplaceLogsNew();
+  const { placeForm, canSubmit, handleSubmit } = useSolplaceLogsNew();
 
   return (
     <div className={styles.container}>
       <ImageUploader />
       <PlaceForm {...placeForm} />
-      <Button disabled={!canSubmit}>로그 등록</Button>
+      <Button disabled={!canSubmit} onClick={handleSubmit}>
+        로그 등록
+      </Button>
     </div>
   );
 }

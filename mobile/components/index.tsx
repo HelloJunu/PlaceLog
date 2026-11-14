@@ -2,12 +2,11 @@ import { StatusBar } from "expo-status-bar";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { WebView } from "react-native-webview";
 import { Image } from "react-native";
-import { uri } from "@/secret";
 import useHome from "./hook";
 import { styles } from "./styles";
 
 export default function Home() {
-  const { isConnected, webviewRef, handleMessage } = useHome();
+  const { isConnected, webviewRef, handleMessage, webUrl, webKey } = useHome();
 
   if (!isConnected) {
     return (
@@ -23,8 +22,9 @@ export default function Home() {
     <SafeAreaView style={styles.safeArea} edges={["top"]}>
       <StatusBar style="dark" />
       <WebView
+        key={webKey}
         ref={webviewRef}
-        source={{ uri }}
+        source={{ uri: webUrl }}
         style={styles.webview}
         onMessage={handleMessage}
       />

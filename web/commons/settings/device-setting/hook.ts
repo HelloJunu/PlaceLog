@@ -30,12 +30,12 @@ const createId = () =>
 // 앱에 요청을 보내고 응답을 Promise로 돌려줌 (await, .then() 모두 가능)
 export function fetchApp<T = unknown>(
   query: string,
+  variables: Record<string, unknown> = {},
   timeout = DEFAULT_TIMEOUT
 ): Promise<T> {
   return new Promise<T>((resolve, reject) => {
     const bridge = window.ReactNativeWebView;
 
-    // PC 브라우저처럼 앱(WebView)이 아닌 곳
     if (!bridge) {
       reject(new Error("앱(WebView)에서만 사용할 수 있어요."));
       return;
@@ -53,7 +53,7 @@ export function fetchApp<T = unknown>(
       timer,
     });
 
-    bridge.postMessage(JSON.stringify({ id, query }));
+    bridge.postMessage(JSON.stringify({ id, query, variables }));
   });
 }
 
