@@ -3,6 +3,7 @@
 import { useRef } from "react";
 import type { ChangeEvent } from "react";
 import { useSolplaceLogsEditStore } from "../store";
+import { useToastStore } from "@/commons/components/toast/store";
 
 const MAX_SIZE = 5 * 1024 * 1024;
 
@@ -15,6 +16,7 @@ export default function useImageEditor() {
   const images = useSolplaceLogsEditStore((s) => s.images);
   const addImages = useSolplaceLogsEditStore((s) => s.addImages);
   const removeImage = useSolplaceLogsEditStore((s) => s.removeImage);
+  const showToast = useToastStore((s) => s.show);
   const inputRef = useRef<HTMLInputElement>(null);
 
   const handleImageChange = (event: ChangeEvent<HTMLInputElement>) => {
@@ -25,7 +27,7 @@ export default function useImageEditor() {
     const rejected = all.length - files.length;
 
     if (rejected > 0) {
-      alert(`${rejected}장은 이미지가 아니거나 용량(5MB)이 커서 제외됐어요.`);
+      showToast(`${rejected}장은 이미지가 아니거나 용량(5MB)이 커서 제외됐어요.`);
     }
 
     addImages(files);
