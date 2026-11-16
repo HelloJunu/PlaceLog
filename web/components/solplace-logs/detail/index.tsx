@@ -7,16 +7,25 @@ import styles from "./styles.module.css";
 import useSolplaceLogsDetail from "./hook";
 import PhotoScroller from "./photoScroller";
 import PlaceMap from "./placeMap";
+import ImageViewer from "./imageViewer";
 
 export default function SolplaceLogsDetail() {
-  const { log, isMapOpen, toggleMap, handleEditClick } = useSolplaceLogsDetail();
+  const {
+    log,
+    isMapOpen,
+    toggleMap,
+    handleEditClick,
+    viewerIndex,
+    openViewer,
+    closeViewer,
+  } = useSolplaceLogsDetail();
 
   return (
     <div className={styles.container}>
       {/* 로컬 헤더 (투명, 사진 위에 겹침) */}
       <Header title={log.name} />
 
-      <PhotoScroller images={log.images} />
+      <PhotoScroller images={log.images} onImageClick={openViewer} />
 
       <section className={styles.info}>
         <div className={styles.titleRow}>
@@ -56,6 +65,14 @@ export default function SolplaceLogsDetail() {
       <div className={styles.divider} />
 
       <p className={styles.content}>{log.content}</p>
+
+      {viewerIndex !== null && (
+        <ImageViewer
+          images={log.images}
+          startIndex={viewerIndex}
+          onClose={closeViewer}
+        />
+      )}
     </div>
   );
 }

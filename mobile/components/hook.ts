@@ -19,7 +19,7 @@ const toDetailUrl = (response: Notifications.NotificationResponse | null) => {
 export default function useHome() {
   const [isConnected, setIsConnected] = useState(true);
   const webviewRef = useRef<WebView>(null);
-  const { onRequest } = useApis(webviewRef);
+  const { onRequest, isNotchTransparent, webViewProps } = useApis(webviewRef);
 
   // 앱이 꺼진 상태에서 알림을 눌러 실행된 경우 (처음 한 번만 확인)
   const [launchResponse] = useState(() =>
@@ -82,5 +82,7 @@ export default function useHome() {
     handleMessage,
     webUrl: target.url,
     webKey: target.nonce,
+    isNotchTransparent,
+    webViewProps,
   };
 }

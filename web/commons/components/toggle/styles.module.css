@@ -1,0 +1,32 @@
+.toggle {
+  position: relative;
+  flex: 0 0 auto;
+  width: 2.5rem;
+  height: 1.5rem;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: #ddd;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.knob {
+  position: absolute;
+  top: 0.125rem;
+  left: 0.125rem;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  transition: transform 0.2s;
+}
+
+.on {
+  background: #2b73e8;
+}
+
+.on .knob {
+  transform: translateX(1rem);
+}

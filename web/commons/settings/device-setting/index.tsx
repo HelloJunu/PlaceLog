@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import { useDeviceSetting } from "./hook";
 
 export default function DeviceSetting({ children }: { children?: ReactNode }) {
-  const { handleAppMessage } = useDeviceSetting();
+  const { fetchApp, handleAppMessage } = useDeviceSetting();
 
   useEffect(() => {
     const messageHandler = (event: Event) => {
@@ -20,6 +20,13 @@ export default function DeviceSetting({ children }: { children?: ReactNode }) {
       window.removeEventListener("message", messageHandler);
     };
   }, [handleAppMessage]);
+
+  // 페이지가 (새로) 열릴 때 노치를 기본(불투명)으로 되돌림
+  useEffect(() => {
+    fetchApp("toggleNotchTransparent", { enabled: false }).catch(() => {
+      // 앱이 아니면(PC 브라우저) 무시
+    });
+  }, [fetchApp]);
 
   return <>{children}</>;
 }

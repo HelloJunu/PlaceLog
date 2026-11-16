@@ -25,6 +25,7 @@
   color: #aaa;
   font-family: inherit;
   cursor: pointer;
+  text-decoration: none;
 }
 
 .label {

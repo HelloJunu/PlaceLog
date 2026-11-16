@@ -46,9 +46,6 @@
   font-size: 0.6875rem;
 }
 
-/* 마우스 환경에서만 클릭 가능 표시 */
-@media (hover: hover) and (pointer: fine) {
-  .clickable {
-    cursor: pointer;
-  }
+.clickable {
+  cursor: pointer;
 }

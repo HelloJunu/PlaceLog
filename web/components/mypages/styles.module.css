@@ -1,0 +1,29 @@
+.container {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  box-sizing: border-box;
+  /* 고정 푸터에 가려지지 않게 아래 여백 */
+  padding-bottom: calc(var(--footer-height) + env(safe-area-inset-bottom));
+  background: #fff;
+  color: #111;
+}
+
+.list {
+  margin: 0;
+  padding: 0 1.25rem;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 0;
+  border-bottom: 1px solid #f0f0f0;
+  cursor: pointer;
+}
+
+.label {
+  font-size: 0.8125rem;
+}

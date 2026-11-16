@@ -6,11 +6,14 @@ import usePhotoScroller from "./hook";
 
 interface PhotoScrollerProps {
   images?: string[];
+  onImageClick?: (index: number) => void;
 }
 
-export default function PhotoScroller({ images = [] }: PhotoScrollerProps) {
-  const { scrollerRef, currentIndex, handleScroll, handleClick } =
-    usePhotoScroller(images.length);
+export default function PhotoScroller({
+  images = [],
+  onImageClick,
+}: PhotoScrollerProps) {
+  const { currentIndex, handleScroll } = usePhotoScroller();
 
   if (images.length === 0) {
     return <div className={styles.empty} />;
@@ -18,16 +21,19 @@ export default function PhotoScroller({ images = [] }: PhotoScrollerProps) {
 
   return (
     <div className={styles.wrap}>
-      <div
-        ref={scrollerRef}
-        className={`${styles.scroller} ${
-          images.length > 1 ? styles.clickable : ""
-        }`}
-        onScroll={handleScroll}
-        onClick={handleClick}
-      >
+      <div className={styles.scroller} onScroll={handleScroll}>
         {images.map((src, index) => (
-          <div key={`${src}-${index}`} className={styles.photo}>
+          <div
+            key={`${src}-${index}`}
+            className={`${styles.photo} ${onImageClick ? styles.clickable : ""}`}
+            role="button"
+            tabIndex={0}
+            aria-label="사진 크게 보기"
+            onClick={() => onImageClick?.(index)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") onImageClick?.(index);
+            }}
+          >
             <Image
               src={src}
               alt={`사진 ${index + 1}`}

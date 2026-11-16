@@ -4,12 +4,15 @@ declare global {
   }
 }
 
-interface AppResponse {
-  id: string;
+// 앱이 보내는 메시지: 요청에 대한 응답(id 있음) 또는 앱이 먼저 알리는 이벤트(type: "event")
+interface AppMessage {
+  id?: string;
   query?: string;
-  ok: boolean;
+  ok?: boolean;
   data?: unknown;
   error?: string;
+  type?: string;
+  name?: string;
 }
 
 interface PendingRequest {
@@ -18,10 +21,13 @@ interface PendingRequest {
   timer: ReturnType<typeof setTimeout>;
 }
 
-const DEFAULT_TIMEOUT = 30000; // 위치 권한 허용 창이 뜨는 시간을 고려
+const DEFAULT_TIMEOUT = 30000; // 권한 허용 창이 뜨는 시간을 고려
 
 // 응답을 기다리는 요청들 (id → 요청). 모듈에 하나만 둠
 const pending = new Map<string, PendingRequest>();
+
+// 앱이 먼저 보내는 이벤트를 받는 곳
+const eventListeners = new Set<(name: string) => void>();
 
 // http(비보안 컨텍스트)에서도 동작하는 id 생성
 const createId = () =>
@@ -36,6 +42,7 @@ export function fetchApp<T = unknown>(
   return new Promise<T>((resolve, reject) => {
     const bridge = window.ReactNativeWebView;
 
+    // PC 브라우저처럼 앱(WebView)이 아닌 곳
     if (!bridge) {
       reject(new Error("앱(WebView)에서만 사용할 수 있어요."));
       return;
@@ -57,19 +64,34 @@ export function fetchApp<T = unknown>(
   });
 }
 
-// 앱이 보낸 응답을 요청과 연결 (DeviceSetting의 리스너가 호출)
+// 앱이 먼저 보내는 이벤트 구독 (예: "appActive" = 앱이 다시 활성화됨). 해제 함수를 돌려줌
+export function subscribeAppEvent(listener: (name: string) => void) {
+  eventListeners.add(listener);
+  return () => {
+    eventListeners.delete(listener);
+  };
+}
+
+// 앱이 보낸 메시지를 처리 (DeviceSetting의 리스너가 호출)
 export function handleAppMessage(raw: unknown) {
-  let message: AppResponse;
+  let message: AppMessage;
 
   try {
-    message = typeof raw === "string" ? JSON.parse(raw) : (raw as AppResponse);
+    message = typeof raw === "string" ? JSON.parse(raw) : (raw as AppMessage);
   } catch {
     return; // JSON이 아닌 메시지는 무시
   }
 
-  if (!message || typeof message !== "object" || typeof message.id !== "string") {
-    return; // 우리 형식이 아니면 무시
+  if (!message || typeof message !== "object") return;
+
+  // 앱이 먼저 알려 주는 이벤트
+  if (message.type === "event" && typeof message.name === "string") {
+    const name = message.name;
+    eventListeners.forEach((listener) => listener(name));
+    return;
   }
+
+  if (typeof message.id !== "string") return; // 우리 형식이 아니면 무시
 
   const request = pending.get(message.id);
   // 내 요청이 아니거나 이미 처리된 응답이면 무시 (iOS/Android 중복 수신 대비)
@@ -86,7 +108,7 @@ export function handleAppMessage(raw: unknown) {
 }
 
 export const useDeviceSetting = () => {
-  return { fetchApp, handleAppMessage };
+  return { fetchApp, handleAppMessage, subscribeAppEvent };
 };
 
 export default useDeviceSetting;

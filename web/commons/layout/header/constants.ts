@@ -9,6 +9,7 @@ export const HEADER_OPTIONS = (params: { solplaceLogId?: string }) => ({
             hasLogo: false, hasBack: true, title: "", isTransparent: true,
         },
         "/solplace-logs": { hasLogo: false, hasBack: false, title: "플레이스" },
+        "/mypages": { hasLogo: false, hasBack: false, title: "내 설정" },
     },
 
     LOCAL: {
