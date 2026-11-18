@@ -6,6 +6,30 @@
   overscroll-behavior: contain;
 }
 
+/* 로딩: 레이아웃이 바뀌는 동안 보이는 검은 화면 */
+.loading {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.spinner {
+  width: 2rem;
+  height: 2rem;
+  border: 0.1875rem solid rgba(255, 255, 255, 0.25);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 /* 좌우 스크롤 + 한 장씩 멈춤 */
 .scroller {
   display: flex;
@@ -33,10 +57,20 @@
   object-fit: contain;
 }
 
+/* 크기가 0인 기준점: 확대 상태에서 transform으로 화면에 고정 */
+.controls {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  width: 0;
+  height: 0;
+  transform-origin: 0 0;
+}
+
 .closeButton {
   position: absolute;
   left: 1rem;
-  z-index: 1;
   display: flex;
   align-items: center;
   justify-content: center;

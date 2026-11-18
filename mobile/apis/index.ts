@@ -35,7 +35,6 @@ export interface AppEvent {
 const NOTIFICATION_CHANNEL_ID = "default";
 const DEFAULT_TITLE = "솔플레이스로그";
 const DEFAULT_BODY = "신규 솔플레이스로그가 등록되었습니다.";
-const DEFAULT_PINCH_ZOOM = false; // 핀치줌 기본값 (꺼짐)
 
 // 앱이 열려 있을 때(포그라운드)도 알림을 보여줌
 Notifications.setNotificationHandler({
@@ -46,26 +45,6 @@ Notifications.setNotificationHandler({
     shouldSetBadge: false,
   }),
 });
-
-// 핀치줌 on/off: viewport 설정을 바꿈 (iOS는 이 방법만 가능). viewport-fit=cover는 유지
-const createZoomScript = (enabled: boolean) => {
-  const content = enabled
-    ? "width=device-width, initial-scale=1, maximum-scale=5, user-scalable=yes, viewport-fit=cover"
-    : "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover";
-
-  return `
-    (function () {
-      var meta = document.querySelector('meta[name="viewport"]');
-      if (!meta) {
-        meta = document.createElement('meta');
-        meta.setAttribute('name', 'viewport');
-        document.head.appendChild(meta);
-      }
-      meta.setAttribute('content', ${JSON.stringify(content)});
-    })();
-    true;
-  `;
-};
 
 // enabled를 주면 그 값, 없으면 현재 값의 반대
 const resolveToggle = (value: unknown, current: boolean) =>
@@ -109,19 +88,6 @@ const fetchDeviceLocationForLatLngSet = async () => {
 };
 
 // // 권한 상태 조회: 권한 창을 띄우지 않고 현재 허용 여부만 확인
-// const fetchDevicePermissionsForStatusSet = async () => {
-//   const [location, notification] = await Promise.all([
-//     Location.getForegroundPermissionsAsync(),
-//     Notifications.getPermissionsAsync(),
-//   ]);
-
-//   return {
-//     location: location.status === "granted",
-//     notification: notification.status === "granted",
-//   };
-// };
-
-// 권한 상태 조회: 권한 창을 띄우지 않고 현재 허용 여부만 확인
 const fetchDevicePermissionsForStatusSet = async () => {
   const [location, notification] = await Promise.all([
     Location.getForegroundPermissionsAsync(),
@@ -131,23 +97,36 @@ const fetchDevicePermissionsForStatusSet = async () => {
   return {
     location: location.status === "granted",
     notification: notification.status === "granted",
-    // 확인용: 기기가 알려준 원래 값 (원인을 찾은 뒤 지워도 돼요)
-    details: {
-      location: {
-        status: location.status,
-        granted: location.granted,
-        canAskAgain: location.canAskAgain,
-        android: location.android,
-        ios: location.ios,
-      },
-      notification: {
-        status: notification.status,
-        granted: notification.granted,
-        canAskAgain: notification.canAskAgain,
-      },
-    },
   };
 };
+
+// 권한 상태 조회: 권한 창을 띄우지 않고 현재 허용 여부만 확인
+// const fetchDevicePermissionsForStatusSet = async () => {
+//   const [location, notification] = await Promise.all([
+//     Location.getForegroundPermissionsAsync(),
+//     Notifications.getPermissionsAsync(),
+//   ]);
+
+//   return {
+//     location: location.status === "granted",
+//     notification: notification.status === "granted",
+//     // 확인용: 기기가 알려준 원래 값 (원인을 찾은 뒤 지워도 돼요)
+//     details: {
+//       location: {
+//         status: location.status,
+//         granted: location.granted,
+//         canAskAgain: location.canAskAgain,
+//         android: location.android,
+//         ios: location.ios,
+//       },
+//       notification: {
+//         status: notification.status,
+//         granted: notification.granted,
+//         canAskAgain: notification.canAskAgain,
+//       },
+//     },
+//   };
+// };
 
 // 스케줄알림 생성 (expo-notifications)
 // variables: { logId: string | number, title?: string, body?: string, seconds?: number }
@@ -221,13 +200,11 @@ const STATIC_APIS = {
 export const useApis = (webviewRef: RefObject<WebView | null>) => {
   const insets = useSafeAreaInsets();
 
-  // 화면 상태: index.tsx가 읽어서 화면에 반영
+  // 노치(상태바) 영역 투명 여부: index.tsx가 읽어서 SafeAreaView의 edges에 반영
   const [isNotchTransparent, setIsNotchTransparent] = useState(false);
-  const [isPinchZoomEnabled, setIsPinchZoomEnabled] = useState(DEFAULT_PINCH_ZOOM);
 
   // API 안에서 "현재 값"을 정확히 읽기 위한 ref
   const notchRef = useRef(false);
-  const pinchRef = useRef(DEFAULT_PINCH_ZOOM);
   const topInsetRef = useRef(insets.top);
 
   useEffect(() => {
@@ -261,13 +238,12 @@ export const useApis = (webviewRef: RefObject<WebView | null>) => {
         ...STATIC_APIS,
 
         // 디바이스 설정화면으로 이동
-        // (Expo Go에서는 Expo Go의 설정, 개발/스토어 빌드에서는 이 앱의 설정이 열려요)
         openDeviceSettings: async () => {
           await Linking.openSettings();
           return null;
         },
 
-        // 노치(상태바) 영역 투명 토글: 웹이 노치 뒤까지 그려지도록 위쪽 안전 영역을 없앰
+        // 노치(상태바) 영역 투명 토글
         toggleNotchTransparent: (variables: Variables) => {
           const enabled = resolveToggle(variables.enabled, notchRef.current);
           notchRef.current = enabled;
@@ -276,18 +252,8 @@ export const useApis = (webviewRef: RefObject<WebView | null>) => {
           // 웹이 노치를 피할 수 있도록 노치 높이를 같이 돌려줌
           return { enabled, topInset: topInsetRef.current };
         },
-
-        // 핀치줌 토글
-        togglePinchZoom: (variables: Variables) => {
-          const enabled = resolveToggle(variables.enabled, pinchRef.current);
-          pinchRef.current = enabled;
-          setIsPinchZoomEnabled(enabled);
-          webviewRef.current?.injectJavaScript(createZoomScript(enabled));
-
-          return { enabled };
-        },
       }) satisfies Record<string, ApiHandler>,
-    [webviewRef]
+    []
   );
 
   // 모든 API에 응답 처리를 forEach로 한 번에 연결
@@ -332,15 +298,5 @@ export const useApis = (webviewRef: RefObject<WebView | null>) => {
     [onResponse, responders]
   );
 
-  // WebView에 그대로 펼쳐서 쓰는 속성 (핀치줌)
-  const webViewProps = useMemo(
-    () => ({
-      setBuiltInZoomControls: isPinchZoomEnabled, // Android 핀치줌
-      setDisplayZoomControls: false, // 화면의 +/- 버튼은 숨김
-      injectedJavaScript: createZoomScript(isPinchZoomEnabled), // 페이지를 새로 열 때마다 적용
-    }),
-    [isPinchZoomEnabled]
-  );
-
-  return { onResponse, onRequest, isNotchTransparent, webViewProps };
+  return { onResponse, onRequest, isNotchTransparent };
 };

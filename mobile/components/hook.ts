@@ -4,6 +4,21 @@ import * as Notifications from "expo-notifications";
 import type { WebView, WebViewMessageEvent } from "react-native-webview";
 import { useApis } from "@/apis";
 import { uri } from "@/secret";
+import type { Edge } from "react-native-safe-area-context";
+
+// 화면 모드: 노치 영역을 어떻게 다룰지 한 곳에서 정함
+const SCREEN_MODES = {
+  normal: {
+    edges: ["top"] as Edge[], // 위쪽 안전 영역을 비워 둠 (iOS, Android 동일)
+    statusBarStyle: "dark" as const,
+    backgroundColor: "#fff",
+  },
+  fullscreen: {
+    edges: [] as Edge[], // 안전 영역을 없애서 웹이 노치 뒤까지 그려짐
+    statusBarStyle: "light" as const,
+    backgroundColor: "#000",
+  },
+};
 
 // 웹 주소에서 http://호스트:포트 부분만 추출 (React Native에서는 URL.origin이 불완전해서 정규식 사용)
 const ORIGIN = uri.match(/^https?:\/\/[^/]+/)?.[0] ?? "";
@@ -19,7 +34,7 @@ const toDetailUrl = (response: Notifications.NotificationResponse | null) => {
 export default function useHome() {
   const [isConnected, setIsConnected] = useState(true);
   const webviewRef = useRef<WebView>(null);
-  const { onRequest, isNotchTransparent, webViewProps } = useApis(webviewRef);
+  const { onRequest, isNotchTransparent } = useApis(webviewRef);
 
   // 앱이 꺼진 상태에서 알림을 눌러 실행된 경우 (처음 한 번만 확인)
   const [launchResponse] = useState(() =>
@@ -82,7 +97,6 @@ export default function useHome() {
     handleMessage,
     webUrl: target.url,
     webKey: target.nonce,
-    isNotchTransparent,
-    webViewProps,
+    screen: isNotchTransparent ? SCREEN_MODES.fullscreen : SCREEN_MODES.normal,
   };
 }
