@@ -1,0 +1,47 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 150; /* 헤더(100)보다 위 / 토스트(200)보다 아래 */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.6);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  align-items: center;
+  box-sizing: border-box;
+  width: calc(100% - 3rem);
+  max-width: 18rem;
+  padding: 1.5rem 1rem;
+  border-radius: 0.75rem;
+  background: #fff;
+}
+
+.message {
+  margin: 0;
+  color: #111;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.logo {
+  position: relative;
+  width: 5rem;
+  height: 2.5rem;
+}
+
+.logoImage {
+  object-fit: contain;
+}
+
+/* 공유 Button의 크기를 모달용으로 줄임 */
+.card .button {
+  width: auto;
+  height: 2rem;
+  padding: 0 1.25rem;
+  font-size: 0.75rem;
+}

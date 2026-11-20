@@ -1,10 +1,24 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import NetInfo from "@react-native-community/netinfo";
 import * as Notifications from "expo-notifications";
+import type { Edge } from "react-native-safe-area-context";
 import type { WebView, WebViewMessageEvent } from "react-native-webview";
 import { useApis } from "@/apis";
 import { uri } from "@/secret";
-import type { Edge } from "react-native-safe-area-context";
+
+// 웹 주소에서 http://호스트:포트 부분만 추출 (React Native에서는 URL.origin이 불완전해서 정규식 사용)
+const ORIGIN = uri.match(/^https?:\/\/[^/]+/)?.[0] ?? "";
+
+// 앱을 처음 열 때 보여줄 화면 (로그인)
+const START_URL = `${ORIGIN}/onboarding/login`;
+
+// 알림에 담긴 logId → 상세페이지 주소
+const toDetailUrl = (response: Notifications.NotificationResponse | null) => {
+  const logId = response?.notification.request.content.data?.logId;
+  if (typeof logId !== "string" && typeof logId !== "number") return null;
+
+  return `${ORIGIN}/solplace-logs/${encodeURIComponent(String(logId))}`;
+};
 
 // 화면 모드: 노치 영역을 어떻게 다룰지 한 곳에서 정함
 const SCREEN_MODES = {
@@ -20,17 +34,6 @@ const SCREEN_MODES = {
   },
 };
 
-// 웹 주소에서 http://호스트:포트 부분만 추출 (React Native에서는 URL.origin이 불완전해서 정규식 사용)
-const ORIGIN = uri.match(/^https?:\/\/[^/]+/)?.[0] ?? "";
-
-// 알림에 담긴 logId → 상세페이지 주소
-const toDetailUrl = (response: Notifications.NotificationResponse | null) => {
-  const logId = response?.notification.request.content.data?.logId;
-  if (typeof logId !== "string" && typeof logId !== "number") return null;
-
-  return `${ORIGIN}/solplace-logs/${encodeURIComponent(String(logId))}`;
-};
-
 export default function useHome() {
   const [isConnected, setIsConnected] = useState(true);
   const webviewRef = useRef<WebView>(null);
@@ -40,14 +43,13 @@ export default function useHome() {
   const [launchResponse] = useState(() =>
     Notifications.getLastNotificationResponse()
   );
-  
   const handledRef = useRef<string | null>(
     launchResponse?.notification.request.identifier ?? null
   );
 
   // WebView가 열 주소. nonce가 바뀌면 WebView를 새로 열어서 항상 이동시킴
   const [target, setTarget] = useState({
-    url: toDetailUrl(launchResponse) ?? uri,
+    url: toDetailUrl(launchResponse) ?? START_URL,
     nonce: 0,
   });
 

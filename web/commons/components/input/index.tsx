@@ -27,6 +27,7 @@ interface InputProps
     Omit<InputHTMLAttributes<HTMLInputElement>, "required"> {
   suffix?: ReactNode; // 오른쪽에 붙는 아이콘 (예: 화살표)
   onFieldClick?: () => void; // 칸 전체를 눌렀을 때 (버튼처럼 쓰는 입력창)
+  error?: string; // 검증 실패 문구 (있으면 빨간 테두리와 문구 표시)
 }
 
 export function Input({
@@ -35,10 +36,12 @@ export function Input({
   readOnly,
   suffix,
   onFieldClick,
+  error,
   className = "",
   ...rest
 }: InputProps) {
   const id = useId();
+  const errorId = `${id}-error`;
   const isAction = Boolean(onFieldClick);
 
   return (
@@ -50,8 +53,12 @@ export function Input({
       >
         <input
           id={id}
-          className={`${styles.input} ${readOnly ? styles.readOnly : ""} ${className}`}
+          className={`${styles.input} ${readOnly ? styles.readOnly : ""} ${
+            error ? styles.invalid : ""
+          } ${className}`}
           readOnly={readOnly}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? errorId : undefined}
           onKeyDown={
             isAction
               ? (e) => {
@@ -63,6 +70,11 @@ export function Input({
         />
         {suffix && <span className={styles.suffix}>{suffix}</span>}
       </div>
+      {error && (
+        <p id={errorId} className={styles.errorText} role="alert">
+          {error}
+        </p>
+      )}
     </div>
   );
 }
