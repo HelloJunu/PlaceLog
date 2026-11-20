@@ -2,8 +2,9 @@
 
 import Image from "next/image";
 import styles from "./styles.module.css";
-import { useParams, usePathname, useRouter } from "next/navigation";
+import { useParams, usePathname } from "next/navigation";
 import { HEADER_OPTIONS } from "./constants";
+import useRoutingSetting from "@/commons/settings/routing-setting/hook";
 
 interface HeaderBaseProps {
   children?: React.ReactNode;
@@ -14,7 +15,7 @@ interface HeaderBaseProps {
 }
 
 const HeaderBase = ({children, hasLogo, hasBack, title, isTransparent}:  HeaderBaseProps) => {
-    const router = useRouter();
+    const { goBack } = useRoutingSetting();
 
     return (
         <>
@@ -25,12 +26,7 @@ const HeaderBase = ({children, hasLogo, hasBack, title, isTransparent}:  HeaderB
                     </div>
                 )}
                 {hasBack && (
-                    <button
-                        type="button"
-                        className={styles.icon}
-                        aria-label="뒤로 가기"
-                        onClick={() => router.back()}
-                    >
+                    <button type="button" className={styles.icon} aria-label="뒤로 가기" onClick={goBack}>
                         <Image src="/icons/left_arrow.png" alt="" sizes="24px" fill />
                     </button>
                 )}

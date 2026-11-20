@@ -1,6 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { RefObject } from "react";
-import { AppState, Linking, Platform } from "react-native";
+import {
+  AppState,
+  BackHandler,
+  Linking,
+  Platform,
+  ToastAndroid,
+} from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { WebView } from "react-native-webview";
 import Constants from "expo-constants";
@@ -25,16 +31,18 @@ export interface AppResponse {
   error?: string;
 }
 
-// 앱이 웹에 먼저 알리는 이벤트 (응답이 아니라서 id가 없어요)
+// 앱이 웹에 먼저 알리는 이벤트 (응답이 아니라서 id가 없음)
 export interface AppEvent {
   type: "event";
-  name: "appActive"; // 앱이 백그라운드에서 돌아왔을 때
+  name: "appActive" | "backPressed"; // 앱이 돌아왔을 때 / 안드로이드 백버튼이 눌렸을 때
 }
 
 // ───────── 기본 설정 ─────────
 const NOTIFICATION_CHANNEL_ID = "default";
 const DEFAULT_TITLE = "솔플레이스로그";
 const DEFAULT_BODY = "신규 솔플레이스로그가 등록되었습니다.";
+const EXIT_CONFIRM_INTERVAL = 2000; // 이 시간 안에 한 번 더 요청하면 종료 (ms)
+const EXIT_MESSAGE = "한 번 더 누르면 종료됩니다";
 
 // 앱이 열려 있을 때(포그라운드)도 알림을 보여줌
 Notifications.setNotificationHandler({
@@ -87,7 +95,7 @@ const fetchDeviceLocationForLatLngSet = async () => {
   return { lat: coords.latitude, lng: coords.longitude, accuracy: coords.accuracy };
 };
 
-// // 권한 상태 조회: 권한 창을 띄우지 않고 현재 허용 여부만 확인
+// 권한 상태 조회: 권한 창을 띄우지 않고 현재 허용 여부만 확인
 const fetchDevicePermissionsForStatusSet = async () => {
   const [location, notification] = await Promise.all([
     Location.getForegroundPermissionsAsync(),
@@ -99,34 +107,6 @@ const fetchDevicePermissionsForStatusSet = async () => {
     notification: notification.status === "granted",
   };
 };
-
-// 권한 상태 조회: 권한 창을 띄우지 않고 현재 허용 여부만 확인
-// const fetchDevicePermissionsForStatusSet = async () => {
-//   const [location, notification] = await Promise.all([
-//     Location.getForegroundPermissionsAsync(),
-//     Notifications.getPermissionsAsync(),
-//   ]);
-
-//   return {
-//     location: location.status === "granted",
-//     notification: notification.status === "granted",
-//     // 확인용: 기기가 알려준 원래 값 (원인을 찾은 뒤 지워도 돼요)
-//     details: {
-//       location: {
-//         status: location.status,
-//         granted: location.granted,
-//         canAskAgain: location.canAskAgain,
-//         android: location.android,
-//         ios: location.ios,
-//       },
-//       notification: {
-//         status: notification.status,
-//         granted: notification.granted,
-//         canAskAgain: notification.canAskAgain,
-//       },
-//     },
-//   };
-// };
 
 // 스케줄알림 생성 (expo-notifications)
 // variables: { logId: string | number, title?: string, body?: string, seconds?: number }
@@ -206,6 +186,7 @@ export const useApis = (webviewRef: RefObject<WebView | null>) => {
   // API 안에서 "현재 값"을 정확히 읽기 위한 ref
   const notchRef = useRef(false);
   const topInsetRef = useRef(insets.top);
+  const lastExitRequestRef = useRef(0); // 마지막 종료 요청 시각
 
   useEffect(() => {
     topInsetRef.current = insets.top;
@@ -228,7 +209,25 @@ export const useApis = (webviewRef: RefObject<WebView | null>) => {
       webviewRef.current?.postMessage(JSON.stringify(event));
     });
 
-    return () => subscription.remove();
+    return () => subscription.remove(); // 클린업
+  }, [webviewRef]);
+
+  // 안드로이드 백버튼: 앱이 바로 종료되지 않게 막고, 웹에 눌렸음을 알림
+  useEffect(() => {
+    if (Platform.OS !== "android") return;
+
+    const subscription = BackHandler.addEventListener("hardwareBackPress", () => {
+      console.log("[BACK] 백버튼 감지, webview 있음:", !!webviewRef.current); // 임시
+      
+      const webview = webviewRef.current;
+      if (!webview) return false; // 웹이 없으면(오프라인 화면 등) 기본 동작(앱 종료)
+
+      const event: AppEvent = { type: "event", name: "backPressed" };
+      webview.postMessage(JSON.stringify(event));
+      return true; // 기본 동작(앱 종료)을 막음
+    });
+
+    return () => subscription.remove(); // 클린업: 리스너 해제
   }, [webviewRef]);
 
   // object-literal-lookup: 상태가 필요한 API는 여기서 함께 정의
@@ -251,6 +250,24 @@ export const useApis = (webviewRef: RefObject<WebView | null>) => {
 
           // 웹이 노치를 피할 수 있도록 노치 높이를 같이 돌려줌
           return { enabled, topInset: topInsetRef.current };
+        },
+
+        // 종료 요청: 처음엔 안내 토스트, 2초 안에 한 번 더 요청하면 앱 종료 (안드로이드)
+        requestAppExit: () => {
+          if (Platform.OS !== "android") {
+            return { exited: false, supported: false };
+          }
+
+          const now = Date.now();
+
+          if (now - lastExitRequestRef.current <= EXIT_CONFIRM_INTERVAL) {
+            BackHandler.exitApp();
+            return { exited: true, supported: true };
+          }
+
+          lastExitRequestRef.current = now;
+          ToastAndroid.show(EXIT_MESSAGE, ToastAndroid.SHORT);
+          return { exited: false, supported: true };
         },
       }) satisfies Record<string, ApiHandler>,
     []

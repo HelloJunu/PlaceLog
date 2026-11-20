@@ -14,6 +14,7 @@ import {
   setViewport,
 } from "@/commons/utils/viewport";
 import { useDeviceSetting } from "@/commons/settings/device-setting/hook";
+import { useBackInterceptor } from "@/commons/settings/routing-setting/hook";
 
 type Phase = "loading" | "ready" | "closing";
 
@@ -81,6 +82,7 @@ export default function useImageViewer({ startIndex, onClose }: Params) {
 
       await nextFrame(); // 레이아웃이 자리 잡은 다음 틱에 내용을 보여줌
       if (cancelled) return;
+      if (closingRef.current) return; // 열리는 중에 닫기가 시작됐으면 보여주지 않음
 
       setViewport(VIEWPORT_ZOOMABLE); // 풀스크린에서만 핀치줌 허용
       setPhase("ready");
@@ -113,6 +115,12 @@ export default function useImageViewer({ startIndex, onClose }: Params) {
 
     onClose();
   }, [fetchApp, onClose]);
+
+  useBackInterceptor(() => {
+    requestClose();
+    
+    return true;
+  });
 
   // 화면이 사라질 때(닫기 버튼 외에 페이지 이동 등)에도 반드시 원래대로
   useEffect(() => {

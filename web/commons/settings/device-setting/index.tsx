@@ -2,11 +2,14 @@
 
 import { useEffect } from "react";
 import type { ReactNode } from "react";
+import useRoutingSetting from "../routing-setting/hook";
 import { useDeviceSetting } from "./hook";
 
 export default function DeviceSetting({ children }: { children?: ReactNode }) {
-  const { fetchApp, handleAppMessage } = useDeviceSetting();
+  const { fetchApp, handleAppMessage, subscribeAppEvent } = useDeviceSetting();
+  const { goBack } = useRoutingSetting();
 
+  // 앱이 보낸 메시지 받기
   useEffect(() => {
     const messageHandler = (event: Event) => {
       handleAppMessage((event as MessageEvent).data);
@@ -20,6 +23,15 @@ export default function DeviceSetting({ children }: { children?: ReactNode }) {
       window.removeEventListener("message", messageHandler);
     };
   }, [handleAppMessage]);
+
+  // 안드로이드 백버튼이 눌렸다는 알림을 앱에서 받음
+  useEffect(() => {
+    const unsubscribe = subscribeAppEvent((name) => {
+      if (name === "backPressed") goBack();
+    });
+
+    return unsubscribe; // 클린업: 구독 해제
+  }, [subscribeAppEvent, goBack]);
 
   // 페이지가 (새로) 열릴 때 노치를 기본(불투명)으로 되돌림
   useEffect(() => {
