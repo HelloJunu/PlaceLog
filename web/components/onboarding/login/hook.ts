@@ -1,8 +1,11 @@
 "use client";
 
+import { useMutation } from "@apollo/client/react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { ChangeEvent, FormEvent } from "react";
+import { saveTokens } from "@/commons/libraries/saveToken";
+import { LOGIN, type LoginData, type LoginVariables } from "../queries";
 import { LOGIN_ERROR, validateEmail } from "../validation";
 
 interface Errors {
@@ -17,13 +20,9 @@ const validate = (email: string, password: string): Errors => ({
   password: password ? "" : LOGIN_ERROR,
 });
 
-// TODO: 서버 연결 시 login mutation 호출로 교체 (성공: 토큰 저장, 실패: throw)
-async function requestLogin(payload: { email: string; password: string }) {
-  console.log("로그인 요청", { email: payload.email });
-}
-
 export default function useLogin() {
   const router = useRouter();
+  const [login] = useMutation<LoginData, LoginVariables>(LOGIN);
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -55,9 +54,19 @@ export default function useLogin() {
 
     setIsSubmitting(true);
     try {
-      await requestLogin({ email: email.trim(), password });
+      const { data } = await login({
+        variables: { loginInput: { email: email.trim(), password } },
+      });
+
+      const accessToken = data?.login.accessToken;
+      if (!accessToken) throw new Error("토큰을 받지 못했어요.");
+
+      // accessToken은 메모리, refreshToken은 앱의 보안 저장소에 저장
+      await saveTokens({ accessToken, refreshToken: data?.login.refreshToken });
+
       router.replace("/solplace-logs"); // 로그인 성공: 목록으로 (뒤로 가기로 로그인에 돌아오지 않게 replace)
-    } catch {
+    } catch (error) {
+      console.error("[로그인] 실패:", error);
       setErrors({ email: LOGIN_ERROR, password: LOGIN_ERROR });
       setIsSubmitting(false);
     }

@@ -13,6 +13,12 @@ import Constants from "expo-constants";
 import * as Device from "expo-device";
 import * as Location from "expo-location";
 import * as Notifications from "expo-notifications";
+import {
+  clearRefreshToken,
+  getRefreshToken,
+  setAccessToken,
+  setRefreshToken,
+} from "./token";
 
 // ───────── 웹 ↔ 앱 메시지 형식 ─────────
 type Variables = Record<string, unknown>;
@@ -108,6 +114,42 @@ const fetchDevicePermissionsForStatusSet = async () => {
   };
 };
 
+// ───────── 토큰 API ─────────
+// accessToken은 메모리(앱이 종료되면 사라짐), refreshToken은 SecureStore(보안 저장소)에 보관
+const saveAccessToken = (variables: Variables) => {
+  const { accessToken } = variables;
+
+  if (typeof accessToken !== "string" || accessToken === "") {
+    throw new Error("accessToken이 필요해요.");
+  }
+
+  setAccessToken(accessToken);
+  return null;
+};
+
+const saveRefreshToken = async (variables: Variables) => {
+  const { refreshToken } = variables;
+
+  if (typeof refreshToken !== "string" || refreshToken === "") {
+    throw new Error("refreshToken이 필요해요.");
+  }
+
+  await setRefreshToken(refreshToken);
+  return null;
+};
+
+// 웹이 accessToken을 재발급받을 때 사용
+const fetchRefreshToken = async () => ({
+  refreshToken: await getRefreshToken(),
+});
+
+// 로그아웃: 두 토큰 모두 삭제
+const clearTokens = async () => {
+  setAccessToken(null);
+  await clearRefreshToken();
+  return null;
+};
+
 // 스케줄알림 생성 (expo-notifications)
 // variables: { logId: string | number, title?: string, body?: string, seconds?: number }
 const createScheduleNotification = async (variables: Variables) => {
@@ -174,6 +216,10 @@ const STATIC_APIS = {
   fetchDeviceSystemForPlatformSet,
   fetchDeviceLocationForLatLngSet,
   fetchDevicePermissionsForStatusSet,
+  saveAccessToken,
+  saveRefreshToken,
+  fetchRefreshToken,
+  clearTokens,
   createScheduleNotification,
 } satisfies Record<string, ApiHandler>;
 
@@ -217,8 +263,6 @@ export const useApis = (webviewRef: RefObject<WebView | null>) => {
     if (Platform.OS !== "android") return;
 
     const subscription = BackHandler.addEventListener("hardwareBackPress", () => {
-      console.log("[BACK] 백버튼 감지, webview 있음:", !!webviewRef.current); // 임시
-      
       const webview = webviewRef.current;
       if (!webview) return false; // 웹이 없으면(오프라인 화면 등) 기본 동작(앱 종료)
 

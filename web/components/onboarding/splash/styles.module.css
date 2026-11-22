@@ -1,0 +1,12 @@
+.container {
+  position: relative;
+  flex: 1;
+  overflow: hidden;
+  background: #cfcfcf; /* 이미지가 뜨기 전에 보이는 색 */
+}
+
+/* 화면을 꽉 채우고, 비율이 안 맞으면 넘치는 부분을 잘라냄 */
+.image {
+  object-fit: cover;
+  object-position: center;
+}

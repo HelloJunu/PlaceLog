@@ -9,8 +9,8 @@ import { uri } from "@/secret";
 // 웹 주소에서 http://호스트:포트 부분만 추출 (React Native에서는 URL.origin이 불완전해서 정규식 사용)
 const ORIGIN = uri.match(/^https?:\/\/[^/]+/)?.[0] ?? "";
 
-// 앱을 처음 열 때 보여줄 화면 (로그인)
-const START_URL = `${ORIGIN}/onboarding/login`;
+// 앱을 처음 열 때 보여줄 화면 (스플래시)
+const START_URL = `${ORIGIN}/onboarding/splash`;
 
 // 알림에 담긴 logId → 상세페이지 주소
 const toDetailUrl = (response: Notifications.NotificationResponse | null) => {

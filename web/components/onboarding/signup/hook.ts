@@ -1,9 +1,11 @@
 "use client";
 
+import { useMutation } from "@apollo/client/react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { ChangeEvent, FormEvent } from "react";
 import { useToastStore } from "@/commons/components/toast/store";
+import { SIGNUP, type SignupData, type SignupVariables } from "../queries";
 import {
   validateEmail,
   validateName,
@@ -41,18 +43,10 @@ const validate = (values: Values): Errors => ({
 
 const hasError = (errors: Errors) => Object.values(errors).some(Boolean);
 
-// TODO: 서버 연결 시 signup mutation 호출로 교체 (실패: throw)
-async function requestSignup(payload: {
-  email: string;
-  name: string;
-  password: string;
-}) {
-  console.log("회원가입 요청", { email: payload.email, name: payload.name });
-}
-
 export default function useSignup() {
   const router = useRouter();
   const showToast = useToastStore((s) => s.show);
+  const [signup] = useMutation<SignupData, SignupVariables>(SIGNUP);
 
   const [values, setValues] = useState<Values>(EMPTY_VALUES);
   const [errors, setErrors] = useState<Errors>(NO_ERRORS);
@@ -78,14 +72,24 @@ export default function useSignup() {
 
     setIsSubmitting(true);
     try {
-      await requestSignup({
-        email: values.email.trim(),
-        name: values.name.trim(),
-        password: values.password,
+      await signup({
+        variables: {
+          signupInput: {
+            email: values.email.trim(),
+            name: values.name.trim(),
+            password: values.password,
+          },
+        },
       });
+
       setIsSuccessOpen(true); // 가입 성공 모달
-    } catch {
-      showToast("회원가입에 실패했어요. 다시 시도해 주세요.");
+    } catch (error) {
+      console.error("[회원가입] 실패:", error);
+      showToast(
+        error instanceof Error && error.message
+          ? error.message
+          : "회원가입에 실패했어요. 다시 시도해 주세요."
+      );
       setIsSubmitting(false);
     }
   };
