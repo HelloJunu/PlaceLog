@@ -1,3 +1,43 @@
+.page {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  background: #fff;
+}
+
+/* 풀투리프레시 영역: 높이는 코드에서 정해요 */
+.pullArea {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  transition: height 0.2s ease;
+}
+
+/* 손가락으로 당기는 동안에는 바로바로 따라가게 함 */
+.pullArea.pulling {
+  transition: none;
+}
+
+.spinner {
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 0.1875rem solid #ddd;
+  border-top-color: #2b73e8;
+  border-radius: 50%;
+}
+
+.spin {
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 .container {
   display: flex;
   flex: 1;
@@ -5,7 +45,6 @@
   box-sizing: border-box;
   /* 고정 푸터에 가려지지 않게 아래 여백 */
   padding: 1rem 1rem calc(var(--footer-height) + env(safe-area-inset-bottom) + 1rem);
-  background: #fff;
   color: #111;
 }
 
