@@ -35,6 +35,7 @@ export default function ImageViewer({
                   src={src}
                   alt={`사진 ${index + 1}`}
                   fill
+                  unoptimized
                   sizes="100vw"
                   className={styles.image}
                   draggable={false}

@@ -106,3 +106,32 @@
   white-space: pre-line; /* 문단 구분(빈 줄) 유지 */
   word-break: break-word;
 }
+
+/* 서버에서 받아오는 중이거나 실패했을 때 */
+.state {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  align-items: center;
+  justify-content: center;
+  min-height: 70dvh;
+  /* 투명 헤더에 가려지지 않게 */
+  padding-top: calc(3rem + env(safe-area-inset-top));
+  color: #888;
+  font-size: 0.75rem;
+}
+
+.state p {
+  margin: 0;
+}
+
+.retry {
+  padding: 0.5rem 1rem;
+  border: 1px solid #ddd;
+  border-radius: 999px;
+  background: #fff;
+  color: #111;
+  font-size: 0.75rem;
+  font-family: inherit;
+  cursor: pointer;
+}

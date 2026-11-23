@@ -1,4 +1,5 @@
 import { gql } from "@apollo/client";
+import { toImageUrl } from "@/commons/libraries/imageUrl";
 
 // 카드 한 장에 필요한 값
 export interface SolplaceLogItem {
@@ -40,18 +41,6 @@ export const FETCH_SOLPLACE_LOGS = gql`
     }
   }
 `;
-
-// 사진 주소가 경로만 오는 경우에 붙일 기본 주소
-const IMAGE_BASE_URL = "";
-
-const toImageUrl = (path?: string) => {
-  if (!path) return "";
-  if (/^https?:\/\//.test(path)) return path;
-  if (IMAGE_BASE_URL) return `${IMAGE_BASE_URL}${path}`;
-
-  console.warn("[목록] 사진 주소가 http로 시작하지 않아요:", path);
-  return "";
-};
 
 // 서버 값 → 카드 값
 export const toItem = (log: SolplaceLogData): SolplaceLogItem => ({

@@ -5,13 +5,15 @@ import { CaretDownOutlined, CaretUpOutlined } from "@ant-design/icons";
 import { Header } from "@/commons/layout/header/header";
 import styles from "./styles.module.css";
 import useSolplaceLogsDetail from "./hook";
+import ImageViewer from "./imageViewer";
 import PhotoScroller from "./photoScroller";
 import PlaceMap from "./placeMap";
-import ImageViewer from "./imageViewer";
 
 export default function SolplaceLogsDetail() {
   const {
+    status,
     log,
+    retry,
     isMapOpen,
     toggleMap,
     handleEditClick,
@@ -20,17 +22,44 @@ export default function SolplaceLogsDetail() {
     closeViewer,
   } = useSolplaceLogsDetail();
 
+  // 서버에서 받아오는 동안, 또는 실패했을 때
+  if (!log) {
+    return (
+      <div className={styles.container}>
+        <Header />
+
+        <div className={styles.state}>
+          {status === "error" ? (
+            <>
+              <p>플레이스를 불러오지 못했어요.</p>
+              <button type="button" className={styles.retry} onClick={retry}>
+                다시 시도
+              </button>
+            </>
+          ) : (
+            <p>불러오는 중...</p>
+          )}
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className={styles.container}>
       {/* 로컬 헤더 (투명, 사진 위에 겹침) */}
-      <Header title={log.name} />
+      <Header />
 
       <PhotoScroller images={log.images} onImageClick={openViewer} />
 
       <section className={styles.info}>
         <div className={styles.titleRow}>
           <h1 className={styles.name}>{log.name}</h1>
-          <button type="button" className={styles.editButton} aria-label="수정" onClick={handleEditClick}>
+          <button
+            type="button"
+            className={styles.editButton}
+            aria-label="수정"
+            onClick={handleEditClick}
+          >
             <Image src="/icons/edit.png" alt="" width={20} height={20} />
           </button>
         </div>
