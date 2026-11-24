@@ -7,6 +7,7 @@ import {
   buildMapUrl,
   readPlaceQuery,
   toQueryString,
+  type PlaceQueryInput,
 } from "@/commons/components/map/query";
 
 export const MAX_CONTENT_LENGTH = 100;
@@ -23,8 +24,8 @@ export default function usePlaceForm() {
   );
 
   // 주소/좌표: URL이 단일 출처 (지도 화면에서만 바뀜)
-  const { address, lat, lng } = readPlaceQuery(searchParams);
-  const location = { address, lat, lng };
+  const { address, lat, lng, hasLocation } = readPlaceQuery(searchParams);
+  const location = { address, lat, lng, hasLocation };
 
   const handleNameChange = (e: ChangeEvent<HTMLInputElement>) =>
     setName(e.target.value);
@@ -33,7 +34,13 @@ export default function usePlaceForm() {
     setContent(e.target.value.slice(0, MAX_CONTENT_LENGTH));
 
   const onAddressClick = () => {
-    const values = { name, content, address, lat, lng };
+    // 좌표가 정해지지 않았으면 lat, lng를 빼서 지도가 현재 위치로 시작하게 함
+    const values: PlaceQueryInput = {
+      name,
+      content,
+      address,
+      ...(hasLocation ? { lat, lng } : {}),
+    };
 
     // 지도에서 뒤로 가기로 돌아와도 입력값이 복원되도록 현재 주소에도 저장 (샬로우 라우팅)
     window.history.replaceState(null, "", `${pathname}?${toQueryString(values)}`);

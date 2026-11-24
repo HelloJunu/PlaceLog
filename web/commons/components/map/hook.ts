@@ -3,6 +3,7 @@
 
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { fetchApp } from "@/commons/settings/device-setting/hook";
 import { loadKakaoMaps } from "./kakao";
 import { readPlaceQuery, sanitizeRedirect } from "./query";
 
@@ -16,12 +17,16 @@ export interface SearchResult {
 
 type SearchState = "idle" | "loading" | "done" | "empty" | "error";
 
-// 샬로우 라우팅: 페이지 이동 없이 주소창의 쿼리만 교체 (useSearchParams가 다시 그림)
+// 현재 위치를 기다리는 최대 시간 (권한 창이 뜨는 시간을 고려)
+const LOCATION_TIMEOUT = 8000;
+
+// 샬로우 라우팅: 페이지 이동 없이 주소창의 쿼리만 교체 (useSearchParams가 리렌더)
 const writeLocationToUrl = (lat: number, lng: number, address: string) => {
   const params = new URLSearchParams(window.location.search);
-  params.set("lat", String(lat));
-  params.set("lng", String(lng));
+  params.set("lat", lat.toFixed(6)); // URL이 길어지지 않게 소수 6자리까지
+  params.set("lng", lng.toFixed(6));
   params.set("address", address);
+
   window.history.replaceState(
     null,
     "",
@@ -33,7 +38,7 @@ export default function useMapPicker() {
   const router = useRouter();
   const searchParams = useSearchParams();
 
-  // 주소는 URL이 단일 출처
+  // 주소는 URL이 단일 출처 (setState 대신 URL을 읽음)
   const { address } = readPlaceQuery(searchParams);
 
   const mapRef = useRef<HTMLDivElement>(null);
@@ -42,7 +47,10 @@ export default function useMapPicker() {
   const editingRef = useRef(false);
   const userMovedRef = useRef(false);
 
-  const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
+  // 아래는 주소와 무관한 일시적인 화면 상태라 useState 그대로 사용
+  const [status, setStatus] = useState<"loading" | "ready" | "error">(
+    "loading"
+  );
   const [isEditing, setIsEditing] = useState(false);
   const [keyword, setKeyword] = useState("");
   const [results, setResults] = useState<SearchResult[]>([]);
@@ -52,20 +60,38 @@ export default function useMapPicker() {
     let cancelled = false;
     let requestSeq = 0;
     const mapPath = window.location.pathname;
+    // 처음 한 번만 URL에서 읽음 (이후 URL이 바뀌어도 지도를 다시 만들지 않음)
     const initial = readPlaceQuery(new URLSearchParams(window.location.search));
 
-    loadKakaoMaps()
-      .then(() => {
+    // 시작 위치: 좌표가 정해져 있으면 그 위치, 아니면 기기의 현재 위치. 실패하면 서울시청
+    const getStartCenter = async () => {
+      if (initial.hasLocation) return { lat: initial.lat, lng: initial.lng };
+
+      try {
+        const current = await fetchApp<{ lat: number; lng: number }>(
+          "fetchDeviceLocationForLatLngSet",
+          {},
+          LOCATION_TIMEOUT
+        );
+        return { lat: current.lat, lng: current.lng };
+      } catch {
+        // 앱이 아니거나, 권한 거부, 위치 서비스 꺼짐 등
+        return { lat: initial.lat, lng: initial.lng };
+      }
+    };
+
+    Promise.all([loadKakaoMaps(), getStartCenter()])
+      .then(([, center]) => {
         if (cancelled || !mapRef.current) return;
 
         const { kakao } = window;
         const map = new kakao.maps.Map(mapRef.current, {
-          center: new kakao.maps.LatLng(initial.lat, initial.lng),
+          center: new kakao.maps.LatLng(center.lat, center.lng),
           level: 3,
         });
         const geocoder = new kakao.maps.services.Geocoder();
 
-        // 중앙(핀) 좌표 → 주소 → URL에 반영
+        // 중앙(마커) 좌표 → 주소 → URL에 반영
         const updateAddress = () => {
           const c = map.getCenter();
           const lat = c.getLat();
@@ -204,6 +230,7 @@ export default function useMapPicker() {
     });
   };
 
+  // 검색 결과를 누르면 그 위치로 이동 → idle 이벤트가 URL을 갱신
   const handleSelectResult = (result: SearchResult) => {
     const map = mapInstanceRef.current;
     if (!map) return;
@@ -221,7 +248,7 @@ export default function useMapPicker() {
     address !== "" &&
     (!isEditing || keyword === "" || keyword === address);
 
-  // redirect 경로로 이동 (최신 주소·좌표가 담긴 쿼리를 그대로 전달)
+  // redirect 경로로 샬로우 라우팅 (최신 주소·좌표가 담긴 쿼리를 그대로 전달)
   const handleConfirm = () => {
     if (!canConfirm) return;
 
