@@ -1,5 +1,6 @@
 import { fetchApp } from "@/commons/settings/device-setting/hook";
 import { useAuthStore } from "@/commons/stores/auth";
+import { removeRefreshToken, writeRefreshToken } from "./tokenStorage";
 
 const APP_TIMEOUT = 5000; // 앱이 응답하지 않아도 5초 뒤에는 다음으로 넘어감
 
@@ -11,25 +12,18 @@ export async function saveAccessToken(accessToken: string) {
   });
 }
 
-// 로그인 성공 시: accessToken은 메모리, refreshToken은 앱의 보안 저장소(SecureStore)
+// 로그인 성공 시: refreshToken을 먼저 저장하고 accessToken을 설정
+// (accessToken이 생기는 순간 보호된 화면이 열리고, 그때 이미 refreshToken이 있어야 하므로)
 export async function saveTokens(tokens: {
   accessToken: string;
   refreshToken?: string | null;
 }) {
-  const { accessToken, refreshToken } = tokens;
-
-  await Promise.all([
-    saveAccessToken(accessToken),
-    refreshToken
-      ? fetchApp("saveRefreshToken", { refreshToken }, APP_TIMEOUT).catch(
-          () => {}
-        )
-      : Promise.resolve(),
-  ]);
+  if (tokens.refreshToken) await writeRefreshToken(tokens.refreshToken);
+  await saveAccessToken(tokens.accessToken);
 }
 
-// 로그아웃 시: 웹과 앱의 토큰을 모두 삭제
+// 로그아웃 시: refreshToken을 먼저 지워야 accessToken이 비는 순간 다시 재발급되지 않음
 export async function clearTokens() {
+  await removeRefreshToken();
   useAuthStore.getState().setAccessToken(null);
-  await fetchApp("clearTokens", {}, APP_TIMEOUT).catch(() => {});
 }

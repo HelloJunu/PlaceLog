@@ -5,7 +5,8 @@ import styles from "./styles.module.css";
 import useMypages, { ITEMS } from "./hook";
 
 export default function Mypages() {
-  const { permissions, handleRowClick } = useMypages();
+  const { permissions, handleRowClick, isLoggingOut, handleLogout } =
+    useMypages();
 
   return (
     <div className={styles.container}>
@@ -17,6 +18,15 @@ export default function Mypages() {
           </li>
         ))}
       </ul>
+
+      <button
+        type="button"
+        className={styles.logout}
+        onClick={handleLogout}
+        disabled={isLoggingOut}
+      >
+        로그아웃
+      </button>
     </div>
   );
 }

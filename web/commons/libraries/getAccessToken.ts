@@ -1,16 +1,15 @@
-import { fetchApp } from "@/commons/settings/device-setting/hook";
 import { useAuthStore } from "@/commons/stores/auth";
 import { saveAccessToken } from "./saveToken";
-
+import { readRefreshToken, writeRefreshToken } from "./tokenStorage";
 
 export const GRAPHQL_ENDPOINT =
   "https://main-hybrid.codebootcamp.co.kr/graphql";
 
-// TokenDto의 필드 이름이 다르면 여기를 고치세요
 const RESTORE_ACCESS_TOKEN_MUTATION = `
   mutation {
     restoreAccessToken {
       accessToken
+      refreshToken
     }
   }
 `;
@@ -24,10 +23,8 @@ export function restoreAccessToken(): Promise<string | null> {
 
   restoring = (async () => {
     try {
-      // 1. 앱의 보안 저장소에서 refreshToken 받아오기
-      const { refreshToken } = await fetchApp<{ refreshToken: string | null }>(
-        "fetchRefreshToken"
-      );
+      // 1. 저장된 refreshToken 읽기 (앱: SecureStore, 브라우저: localStorage)
+      const refreshToken = await readRefreshToken();
       if (!refreshToken) return null;
 
       // 2. Apollo를 거치지 않고 직접 요청 (에러 링크가 다시 동작하는 것을 막기 위해)
@@ -41,15 +38,25 @@ export function restoreAccessToken(): Promise<string | null> {
       });
 
       const json = await response.json();
-      const accessToken: string | undefined =
-        json?.data?.restoreAccessToken?.accessToken;
-      if (!accessToken) return null;
+      const restored = json?.data?.restoreAccessToken;
+      const accessToken: string | undefined = restored?.accessToken ?? undefined;
 
-      // 3. 웹(글로벌스테이트)과 앱(메모리)에 저장
+      if (!accessToken) {
+        // 서버가 refreshToken을 받아 주지 않음(만료 등): 로그인이 풀린 상태로 만듦
+        useAuthStore.getState().setAccessToken(null);
+        return null;
+      }
+
+      // 3. 서버가 새 refreshToken을 주면 함께 저장
+      if (restored?.refreshToken && restored.refreshToken !== refreshToken) {
+        await writeRefreshToken(restored.refreshToken);
+      }
+
+      // 4. 웹(글로벌스테이트)과 앱(메모리)에 저장
       await saveAccessToken(accessToken);
       return accessToken;
     } catch {
-      return null; // 앱이 아니거나 네트워크 오류
+      return null; // 네트워크 오류 등: 로그인 상태는 건드리지 않음
     } finally {
       restoring = null;
     }

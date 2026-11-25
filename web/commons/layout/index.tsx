@@ -1,4 +1,5 @@
 import ApolloSetting from "../settings/apollo-setting";
+import AuthSetting from "../settings/auth-setting";
 import DeviceSetting from "../settings/device-setting";
 import RoutingSetting from "../settings/routing-setting";
 import Toast from "../components/toast";
@@ -18,7 +19,9 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           }}
         >
           <HeaderGlobal />
-          <RoutingSetting>{children}</RoutingSetting>
+          <RoutingSetting>
+            <AuthSetting>{children}</AuthSetting>
+          </RoutingSetting>
           <Footer />
           <Toast />
         </div>
