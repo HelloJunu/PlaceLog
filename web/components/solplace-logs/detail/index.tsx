@@ -1,7 +1,12 @@
 "use client";
 
 import Image from "next/image";
-import { CaretDownOutlined, CaretUpOutlined } from "@ant-design/icons";
+import {
+  CaretDownOutlined,
+  CaretUpOutlined,
+  DeleteOutlined,
+} from "@ant-design/icons";
+import ConfirmModal from "@/commons/components/confirmModal";
 import { Header } from "@/commons/layout/header/header";
 import styles from "./styles.module.css";
 import useSolplaceLogsDetail from "./hook";
@@ -20,6 +25,11 @@ export default function SolplaceLogsDetail() {
     viewerIndex,
     openViewer,
     closeViewer,
+    isDeleteOpen,
+    isDeleting,
+    openDelete,
+    closeDelete,
+    handleDelete,
   } = useSolplaceLogsDetail();
 
   // 서버에서 받아오는 동안, 또는 실패했을 때
@@ -54,14 +64,25 @@ export default function SolplaceLogsDetail() {
       <section className={styles.info}>
         <div className={styles.titleRow}>
           <h1 className={styles.name}>{log.name}</h1>
-          <button
-            type="button"
-            className={styles.editButton}
-            aria-label="수정"
-            onClick={handleEditClick}
-          >
-            <Image src="/icons/edit.png" alt="" width={20} height={20} />
-          </button>
+
+          <div className={styles.actions}>
+            <button
+              type="button"
+              className={styles.editButton}
+              aria-label="수정"
+              onClick={handleEditClick}
+            >
+              <Image src="/icons/edit.png" alt="" width={20} height={20} />
+            </button>
+            <button
+              type="button"
+              className={styles.deleteButton}
+              aria-label="삭제"
+              onClick={openDelete}
+            >
+              <DeleteOutlined />
+            </button>
+          </div>
         </div>
 
         <div className={styles.addressRow}>
@@ -100,6 +121,18 @@ export default function SolplaceLogsDetail() {
           images={log.images}
           startIndex={viewerIndex}
           onClose={closeViewer}
+        />
+      )}
+
+      {isDeleteOpen && (
+        <ConfirmModal
+          message="이 플레이스를 삭제할까요?"
+          description="삭제하면 되돌릴 수 없어요."
+          confirmLabel="삭제"
+          loadingLabel="삭제 중..."
+          isLoading={isDeleting}
+          onConfirm={handleDelete}
+          onCancel={closeDelete}
         />
       )}
     </div>

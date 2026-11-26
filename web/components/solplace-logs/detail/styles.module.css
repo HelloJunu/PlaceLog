@@ -135,3 +135,21 @@
   font-family: inherit;
   cursor: pointer;
 }
+
+/* 제목 줄 오른쪽: 수정, 삭제 아이콘 */
+.actions {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.deleteButton {
+  display: flex;
+  padding: 0;
+  border: none;
+  background: none;
+  color: #555;
+  font-size: 1.25rem;
+  cursor: pointer;
+}

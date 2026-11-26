@@ -61,3 +61,18 @@ export const toDetail = (log: SolplaceLogData): SolplaceLogDetail => ({
   content: log.contents,
   images: (log.images ?? []).map(toImageUrl).filter(Boolean),
 });
+
+// ───────── 삭제 ─────────
+export const DELETE_SOLPLACE_LOG = gql`
+  mutation deleteSolplaceLog($id: ID!) {
+    deleteSolplaceLog(id: $id)
+  }
+`;
+
+export interface DeleteSolplaceLogVariables {
+  id: string;
+}
+
+export interface DeleteSolplaceLogData {
+  deleteSolplaceLog: boolean;
+}
