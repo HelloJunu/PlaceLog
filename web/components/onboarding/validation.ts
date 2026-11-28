@@ -15,7 +15,7 @@ export const validateEmail = (value: string) => {
 export const validateName = (value: string) =>
   value.trim() ? "" : "이름을 입력해 주세요.";
 
-// 비밀번호 규칙: 영문과 숫자를 포함해 8자 이상 (서버 규칙에 맞춰 이 함수만 바꾸면 돼요)
+// 비밀번호 규칙: 영문과 숫자를 포함해 8자 이상
 export const validatePassword = (value: string) => {
   if (!value) return "비밀번호를 입력해 주세요.";
 

@@ -71,7 +71,7 @@ async function post(file: File, accessToken: string | null): Promise<string> {
 }
 
 // 사진 한 장을 올리고 서버가 돌려주는 url을 받음
-// 토큰이 만료됐으면 재발급받아 한 번 다시 시도 (만료 판단 기준은 apollo-setting과 같아요)
+// 토큰이 만료됐으면 재발급받아 한 번 다시 시도
 export async function uploadFile(file: File): Promise<string> {
   try {
     return await post(file, useAuthStore.getState().accessToken);

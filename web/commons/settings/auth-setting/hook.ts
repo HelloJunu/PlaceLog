@@ -19,7 +19,7 @@ export default function useAuthSetting() {
     let cancelled = false;
 
     restoreAccessToken().then((restored) => {
-      // 복원되면 글로벌스테이트가 바뀌어 화면이 열려요
+      // 복원되면 글로벌스테이트가 바뀌어 화면이 열림
       if (cancelled || restored) return;
 
       router.replace(LOGIN_PATH);

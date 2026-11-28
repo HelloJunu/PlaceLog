@@ -39,7 +39,7 @@ const getGraphQLErrors = (error: unknown): readonly GraphQLErrorLike[] => {
   return e?.errors ?? e?.graphQLErrors ?? [];
 };
 
-// accessToken이 만료된 에러인지 판단 (서버가 주는 에러 모양에 맞춰 조정하세요)
+// accessToken이 만료된 에러인지 판단
 const isUnauthenticated = (error: unknown) => {
   if ((error as { statusCode?: number })?.statusCode === 401) return true;
 
