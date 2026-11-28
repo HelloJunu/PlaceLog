@@ -24,7 +24,6 @@ export function loadKakaoMaps(): Promise<void> {
     script.async = true;
     script.onload = () => window.kakao.maps.load(() => resolve());
     script.onerror = () => {
-      console.error("SDK 요청 주소:", script.src);
       reject(new Error("카카오맵 SDK 로드 실패"));
     };
     document.head.appendChild(script);

@@ -41,7 +41,10 @@
           "locationWhenInUsePermission": "지도에서 내 위치를 표시하기 위해 위치 정보를 사용해요."
         }
       ],
-      "expo-secure-store"
+      "expo-secure-store",
+      "expo-font",
+      "expo-status-bar",
+      "expo-web-browser"
     ],
     "experiments": {
       "typedRoutes": true
