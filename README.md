@@ -11,18 +11,17 @@ Next.js 웹 앱을 만들고, Expo(React Native) WebView 앱으로 감싸서 **�
   - 모바일 화면 비율(세로)에 맞춘 UI라서 **브라우저 개발자 도구의 모바일 뷰** 또는 **스마트폰**에서 보는 것을 권장합니다.
 - 테스트 계정: 직접 회원가입 후 사용해 주세요. (이메일 형식의 임의 값 + 임의 비밀번호, 실제 정보 사용 금지)
 - 검색 엔진 색인은 막아 두었고(`noindex`), 포트폴리오 확인용으로만 운영합니다.
+- Android 앱(APK)은 요청 시 제공합니다.
 
 ## 📸 Screenshots
 
 | 로그인 | 목록 | 상세 |
 | :---: | :---: | :---: |
-| _이미지 추가_ | _이미지 추가_ | _이미지 추가_ |
+|  <img src="docs/screenshots/login.png" width="200" /> | <img src="docs/screenshots/list.png" width="200" /> | <img src="docs/screenshots/detail.png" width="200" />
 
 | 등록/지도 | 수정 | 내 설정 |
 | :---: | :---: | :---: |
-| _이미지 추가_ | _이미지 추가_ | _이미지 추가_ |
-
-🎥 시연 영상: _링크 추가_
+| <img src="docs/screenshots/create.png" width="200" /> | <img src="docs/screenshots/edit.png" width="200" /> | <img src="docs/screenshots/settings.png" width="200" /> |
 
 ## ✨ 주요 기능
 
@@ -101,48 +100,39 @@ PlaceLog/
    └─ secret.tsx              # 개발용 접속 주소 (Expo hostUri 기반)
 ```
 
-## 🚀 시작하기
+## 🚀 로컬 실행
 
-### 사전 준비
-- Node.js (LTS 권장), npm
-- [Kakao Developers](https://developers.kakao.com)에서 **JavaScript 키** 발급 및 지도(Local) 사용 설정
-- 카카오 앱 설정의 **JavaScript SDK 도메인**에 접속할 주소 등록
-  - `http://localhost:3000`
-  - 폰으로 테스트 시 `http://<PC의 IP>:3000`
-  - 배포 시 Vercel 주소(`https://...vercel.app`)
-
-### 웹 실행
+> 배포된 링크로 바로 확인할 수 있어서 **로컬 실행은 선택 사항**입니다.
 
 ```bash
 cd web
 npm install
+npm run dev
 ```
 
-`web/.env.local` 파일을 만들고 값을 채웁니다. (**git에 올리지 않습니다**)
+`web/.env.local`에 카카오 JavaScript 키가 필요합니다. (git에 올리지 않음)
 
 ```env
 NEXT_PUBLIC_KAKAO_JS_KEY=발급받은_JavaScript_키
-# 폰에서 개발 서버에 접속할 때만 (allowedDevOrigins 용)
-DEV_HOST=PC의_IP
 ```
 
-```bash
-npm run dev -- -H 0.0.0.0   # 개발 서버
-npm run build               # 프로덕션 빌드 확인
-```
+카카오 개발자 앱의 **JavaScript SDK 도메인**에 `http://localhost:3000`을 등록해야 지도가 보입니다.
 
-### 앱 실행 (Expo Go)
+<details>
+<summary>📱 모바일 앱(Expo Go)으로 실행하기</summary>
 
 ```bash
 cd mobile
 npm install
 npx expo start -c
-npx expo install --check    # SDK 호환 버전 점검
 ```
 
 - PC와 폰이 **같은 Wi-Fi**에 있어야 합니다.
-- 개발 중에는 `secret.tsx`가 Expo의 `hostUri`에서 PC 주소를 읽어 `http://<host>:3000`으로 WebView를 엽니다. (IP가 바뀌어도 코드 수정 불필요)
+- 폰에서 PC의 개발 서버에 접속하려면 `npm run dev -- -H 0.0.0.0`으로 실행하고, `web/.env.local`에 `DEV_HOST=PC의_IP`를 추가합니다. 카카오 도메인에도 `http://<PC의 IP>:3000`을 등록합니다.
+- 개발 중에는 `mobile/secret.tsx`가 Expo의 `hostUri`에서 PC 주소를 읽어 `http://<host>:3000`으로 WebView를 엽니다.
 - **Expo Go 한계**: 알림 클릭 시 상세 이동, 알림 채널 생성은 제한되거나 동작하지 않을 수 있습니다. 전체 검증은 development build가 필요합니다.
+
+</details>
 
 ## ☁️ 배포 (Vercel)
 
@@ -171,10 +161,11 @@ npx expo install --check    # SDK 호환 버전 점검
 
 - 공용 연습용 백엔드를 사용하므로 데이터가 예고 없이 초기화되거나 다른 사용자와 섞일 수 있습니다. **테스트 데이터만 사용하세요.**
 - refreshToken을 브라우저에서는 localStorage에 저장하므로 XSS에 취약할 수 있습니다. 실서비스라면 httpOnly 쿠키 방식이 필요합니다.
-- 앱의 알림 클릭 → 상세 이동은 Expo Go에서는 검증되지 않았습니다. (development build 필요)
+- Expo Go에서는 알림 클릭 → 상세 이동이 제한됩니다. EAS로 빌드한 Android APK에서는 알림, 권한 토글, 뒤로가기 등 앱 기능을 실기기에서 확인했습니다.
 - `NEXT_PUBLIC_*` 환경 변수는 빌드 시점에 반영되므로, 값을 바꾼 뒤에는 Vercel에서 **Redeploy**가 필요합니다.
 - 카카오 지도는 등록된 도메인에서만 동작합니다. 도메인이 바뀌면 카카오 JavaScript SDK 도메인에 다시 등록해야 합니다.
-- 모바일 앱은 현재 개발 PC의 웹 서버를 여는 개발용 구성입니다. 릴리스 빌드에서 배포된 웹 주소를 여는 설정은 아직 적용하지 않았습니다.
+- 모바일 앱은 개발 모드(`__DEV__`)에서는 개발 PC의 웹 서버를, 빌드된 앱에서는 배포된 웹 주소를 엽니다.
+- 앱은 스토어에 등록하지 않았고 Android(APK)만 빌드했습니다. iOS는 Apple Developer 계정이 필요해 빌드하지 않았습니다.
 - 업로드 이미지는 5MB 이하로 제한합니다.
 
 ## 📄 License
